@@ -1,0 +1,25 @@
+# Build context for the Dockerfile (NOT EXECUTED: see the note at the top of the Dockerfile).
+# Only pyproject.toml, uv.lock, .python-version, src/ and examples/{rulesets,profiles} are used.
+.git
+.github
+.venv
+.env
+.env.*
+!.env.example
+**/__pycache__
+*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.hypothesis
+.coverage
+htmlcov
+build
+dist
+tests
+bench
+openapi
+deploy
+examples/data
+*.pem
+*.key

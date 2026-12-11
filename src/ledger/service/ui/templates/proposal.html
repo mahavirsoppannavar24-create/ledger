@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "_macros.html" import state, allocations_table, adjustments_table, explanation_block %}
+{% block title %}Proposal{% endblock %}
+{% block content %}
+<h1>{{ p.explanation.headline }}</h1>
+<p class="lede">{{ state(record.state.value) }} {{ p.kind.value | label }}{% if record.manual %}, prepared manually{% endif %}. Transaction <span class="id">{{ p.txn_id }}</span> for {{ p.txn_amount | signed_money }}{% if txn %}, booked {{ txn.booked_date.isoformat() }}: <q>{{ txn.description }}</q>{% endif %}.</p>
+
+<div class="identity{% if not identity.balanced %} off{% endif %}" aria-describedby="identity-verdict">
+  <div class="term"><span>Allocated to items</span><strong>{{ identity.allocated | money }}</strong></div>
+  <div class="op" aria-hidden="true">=</div>
+  <div class="term"><span>Bank amount</span><strong>{{ identity.amount | money }}</strong></div>
+  <div class="op" aria-hidden="true">+</div>
+  <div class="term"><span>Signed adjustments</span><strong>{{ identity.adjusted | signed_money }}</strong></div>
+</div>
+<p id="identity-verdict" class="identity-verdict{% if not identity.balanced %} off{% endif %}">{{ "The allocations balance the bank amount." if identity.balanced else "The allocations do not balance the bank amount." }}</p>
+
+{{ allocations_table(p.allocations, "Allocations", current_items) }}
+{% if identity.adjustments %}
+<h2>Adjustments</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Adjustment</th><th scope="col">Rule</th><th scope="col" class="num">Amount</th><th scope="col">Effect on the identity</th><th scope="col">Item</th></tr></thead>
+  <tbody>
+  {% for a, sign in identity.adjustments %}
+    <tr><td>{{ a.label }} <span class="muted">({{ a.kind.value | label }})</span></td><td class="id">{{ a.rule_id }}</td><td class="num">{{ a.amount | money }}</td><td>{{ "Adds to the allocations" if sign > 0 else "Reduces the allocations" }}</td><td class="id">{{ a.item_id or "Whole payment" }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+<h2>Approval</h2>
+<dl class="facts">
+  <dt>Approvals required</dt><dd>{{ needed }}{% if needed == 2 %} (four-eyes rule of the rule set){% endif %}</dd>
+  <dt>Approvals recorded</dt><dd>{{ approvals | length }} of {{ needed }}</dd>
+  {% for d in record.decisions %}
+  <dt>{{ d.kind.value | label }}{% if d.kind.value == "approve" %}, stage {{ d.stage }}{% endif %}</dt><dd>{{ d.actor_subject }} at {{ d.decided_at | timestamp }}{% if d.reason %}: {{ d.reason }}{% endif %}</dd>
+  {% endfor %}
+</dl>
+{% if decidable %}
+<div class="decide">
+  {% if "approve" in can %}
+  <form class="panel" method="post" action="{{ prefix }}/w/{{ ws }}/proposals/{{ record.proposal_uuid }}/approve">
+    <h3>{{ "Approve (second approval)" if approvals else "Approve" }}</h3>
+    {% if already_approved %}<p class="muted">You recorded the first approval. A different approver must give the second.</p>{% endif %}
+    <label for="approve-reason">Reason <span class="hint">optional</span></label>
+    <textarea id="approve-reason" name="reason" maxlength="2000"></textarea>
+    <div class="actions"><button type="submit">Approve</button></div>
+  </form>
+  {% endif %}
+  {% if "reject" in can %}
+  <form class="panel" method="post" action="{{ prefix }}/w/{{ ws }}/proposals/{{ record.proposal_uuid }}/reject">
+    <h3>Reject</h3>
+    <label for="reject-reason">Reason <span class="hint">required</span></label>
+    <textarea id="reject-reason" name="reason" maxlength="2000" required></textarea>
+    <div class="actions"><button type="submit" class="danger">Reject</button></div>
+  </form>
+  {% endif %}
+</div>
+{% elif postable and "mark_posted" in can %}
+<form class="panel" method="post" action="{{ prefix }}/w/{{ ws }}/proposals/{{ record.proposal_uuid }}/mark-posted">
+  <h3>Confirm posting</h3>
+  <p>Mark this match as posted once the export has been imported into the accounting system.</p>
+  <label for="post-note">Note <span class="hint">optional</span></label>
+  <textarea id="post-note" name="note" maxlength="2000"></textarea>
+  <div class="actions"><button type="submit">Mark posted</button></div>
+</form>
+{% endif %}
+
+<h2>Why this match</h2>
+{{ explanation_block(p.explanation) }}
+
+<h2>Record</h2>
+<dl class="facts">
+  <dt>Proposal</dt><dd class="id">{{ p.proposal_id }}</dd>
+  <dt>Storage id</dt><dd class="id">{{ record.proposal_uuid }}</dd>
+  <dt>Run</dt><dd><a class="id" href="{{ prefix }}/w/{{ ws }}/runs/{{ record.run_id }}">{{ record.run_id }}</a></dd>
+  <dt>Transaction version</dt><dd class="id">{{ p.txn_version }}</dd>
+  {% if p.flags %}<dt>Flags</dt><dd>{{ p.flags | join(", ") }}</dd>{% endif %}
+  <dt>Created</dt><dd>{{ record.created_at | timestamp }}</dd>
+</dl>
+{% endblock %}

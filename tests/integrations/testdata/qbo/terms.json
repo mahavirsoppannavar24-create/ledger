@@ -1,0 +1,12 @@
+{
+  "QueryResponse": {
+    "Term": [
+      {"Name": "Net 30", "Active": true, "Type": "STANDARD", "DueDays": 30, "DiscountDays": 0, "domain": "QBO", "sparse": false, "Id": "3", "SyncToken": "0"},
+      {"Name": "2% 10 Net 30", "Active": true, "Type": "STANDARD", "DiscountPercent": 2, "DueDays": 30, "DiscountDays": 10, "domain": "QBO", "sparse": false, "Id": "4", "SyncToken": "0"},
+      {"Name": "Due on the 15th", "Active": true, "Type": "DATE_DRIVEN", "DayOfMonthDue": 15, "DueNextMonthDays": 0, "domain": "QBO", "sparse": false, "Id": "5", "SyncToken": "0"}
+    ],
+    "startPosition": 1,
+    "maxResults": 3
+  },
+  "time": "2026-03-02T03:59:58.400-08:00"
+}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import state, pager %}
+{% block title %}Audit{% endblock %}
+{% block content %}
+<h1>Audit trail</h1>
+<p class="lede">Every change in this workspace is an event in a hash chain. Verification recomputes each link from the stored event bodies.</p>
+<form class="panel" method="get" action="{{ prefix }}/w/{{ ws }}/audit">
+  <input type="hidden" name="verify" value="true">
+  <input type="hidden" name="after" value="{{ after }}">
+  <button type="submit">Verify the chain</button>
+</form>
+{% if verification %}
+{% set v = verification %}
+<section class="{{ 'notice' if v.ok else 'problem' }}" role="status">
+  <p><strong>{{ "The chain is intact." if v.ok else "The chain is broken." }}</strong> {{ v.events_checked }} events checked; head is event {{ v.head_seq }} with hash <span class="id">{{ v.head_hash }}</span>.</p>
+  {% if not v.ok %}<p>First bad event: {{ v.first_bad_seq }}. {{ v.problem }}</p>{% endif %}
+</section>
+{% endif %}
+<h2>Events</h2>
+{% if events %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col" class="num">Seq</th><th scope="col">Event</th><th scope="col">Actor</th><th scope="col">Time</th><th scope="col">Hash</th></tr></thead>
+  <tbody>
+  {% for e in events %}
+    <tr><td class="num">{{ e.seq }}</td><td>{{ e.event_type }}</td><td>{{ e.actor_subject }}</td><td>{{ e.occurred_at | timestamp }}</td><td class="id">{{ e.hash[:16] }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<nav class="pager" aria-label="Pages">
+  {% if after > 0 %}<a href="{{ prefix }}/w/{{ ws }}/audit?after={{ [after - page_size, 0] | max }}">Earlier events</a>{% endif %}
+  {% if events | length >= page_size %}<a href="{{ prefix }}/w/{{ ws }}/audit?after={{ events[-1].seq }}">Later events</a>{% endif %}
+</nav>
+{% else %}<p>No events after sequence {{ after }}.</p>{% endif %}
+{% endblock %}

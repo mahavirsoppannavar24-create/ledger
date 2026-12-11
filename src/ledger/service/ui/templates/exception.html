@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import state, explanation_block %}
+{% block title %}Exception{% endblock %}
+{% block content %}
+<h1>{{ case.kind.value | label }}</h1>
+<p class="lede">{{ state(record.state.value) }}{% if record.resolution %} as {{ record.resolution.value | label }} by {{ record.resolved_by }}{% if record.resolution_note %}: {{ record.resolution_note }}{% endif %}{% endif %}</p>
+{{ explanation_block(case.explanation) }}
+<h2>Subjects</h2>
+<dl class="facts">
+  <dt>Transactions</dt><dd>{% for t in case.txn_ids %}<span class="id">{{ t }}</span>{% if not loop.last %}<br>{% endif %}{% else %}None{% endfor %}</dd>
+  <dt>Items</dt><dd>{% for i in case.item_ids %}<span class="id">{{ i }}</span>{% if not loop.last %}<br>{% endif %}{% else %}None{% endfor %}</dd>
+  <dt>Run</dt><dd><a class="id" href="{{ prefix }}/w/{{ ws }}/runs/{{ record.run_id }}">{{ record.run_id }}</a></dd>
+</dl>
+{% if record.state.value == "open" %}
+<div class="decide">
+  {% if "manual_match" in can and case.txn_ids %}
+  <section class="panel">
+    <h3>Match by hand</h3>
+    <p>Open the manual match builder with this exception's transaction and candidate items.</p>
+    <p><a href="{{ prefix }}/w/{{ ws }}/manual-match?exception_uuid={{ record.exception_uuid }}">Build a manual match</a></p>
+  </section>
+  {% endif %}
+  {% if "resolve_exception" in can %}
+  <form class="panel" method="post" action="{{ prefix }}/w/{{ ws }}/exceptions/{{ record.exception_uuid }}/resolve">
+    <h3>Resolve</h3>
+    <label for="resolution">Resolution</label>
+    <select id="resolution" name="resolution" required>
+      {% for r in resolutions %}<option value="{{ r }}">{{ r | label }}</option>{% endfor %}
+    </select>
+    <label for="note">Note</label>
+    <textarea id="note" name="note" maxlength="2000"></textarea>
+    <div class="actions"><button type="submit">Resolve exception</button></div>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

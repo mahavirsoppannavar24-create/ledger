@@ -1,0 +1,114 @@
+# Local or single-host deployment of the ledger service.
+#
+# NOT EXECUTED: written for Docker Compose v2 and not run as part of this repository's checks.
+# Review it before first use.
+#
+# Services:
+#   postgres      PostgreSQL with the ledger_owner and ledger_app roles (deploy/postgres/roles.sql)
+#   migrate       one-shot: applies schema migrations as ledger_owner, then exits
+#   api           HTTP API (/api/v1) and review interface (/ui) as ledger_app
+#   worker        job runner (runs, syncs, exports) as ledger_app
+#   oauth2-proxy  optional (profile "oauth2-proxy"): signs users in with the organisation's OIDC
+#                 provider and forwards their bearer token to the api. It is the public entry
+#                 point, so it also forwards POST /api/v1/webhooks/{plaid,qbo} without a session;
+#                 the api verifies the provider signature on those (see its skip_auth_routes).
+#
+# Ports (host loopback only): api 18400, oauth2-proxy 18480, postgres 18432.
+#
+# Configuration comes from .env (copy .env.example). In addition to the LEDGER_* settings this
+# file reads, without defaults:
+#   POSTGRES_PASSWORD            superuser password of the database container
+#   LEDGER_OWNER_DB_PASSWORD     password of ledger_owner (migrations)
+#   LEDGER_APP_DB_PASSWORD       password of ledger_app (service and worker)
+# LEDGER_DATABASE_URL from .env is replaced per service below, so the runtime never holds the
+# owner credentials. LEDGER_PUBLIC_ORIGIN must be the origin users reach (the proxy's).
+#
+#   docker compose up -d postgres && docker compose run --rm migrate
+#   docker compose up -d api worker
+#   docker compose --profile oauth2-proxy up -d oauth2-proxy
+
+name: ledger
+
+x-ledger: &ledger
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: ledger:local
+  env_file: .env
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  postgres:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: postgres
+      LEDGER_OWNER_DB_PASSWORD: ${LEDGER_OWNER_DB_PASSWORD:?set LEDGER_OWNER_DB_PASSWORD in .env}
+      LEDGER_APP_DB_PASSWORD: ${LEDGER_APP_DB_PASSWORD:?set LEDGER_APP_DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/postgres/roles.sql:/docker-entrypoint-initdb.d/10-roles.sql:ro
+    ports:
+      - "127.0.0.1:18432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ledger"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    <<: *ledger
+    command: ["migrate"]
+    restart: "no"
+    environment:
+      LEDGER_DATABASE_URL: postgresql://ledger_owner:${LEDGER_OWNER_DB_PASSWORD}@postgres:5432/ledger
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *ledger
+    command: ["serve"]
+    environment:
+      LEDGER_DATABASE_URL: postgresql://ledger_app:${LEDGER_APP_DB_PASSWORD}@postgres:5432/ledger
+      LEDGER_HTTP_HOST: 0.0.0.0
+      LEDGER_HTTP_PORT: "18400"
+    ports:
+      - "127.0.0.1:18400:18400"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *ledger
+    command: ["worker"]
+    environment:
+      LEDGER_DATABASE_URL: postgresql://ledger_app:${LEDGER_APP_DB_PASSWORD}@postgres:5432/ledger
+    healthcheck:
+      disable: true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  oauth2-proxy:
+    profiles: ["oauth2-proxy"]
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.8.1
+    restart: unless-stopped
+    command: ["--config=/etc/oauth2-proxy/oauth2-proxy.cfg"]
+    env_file: .env
+    volumes:
+      - ./deploy/oauth2-proxy/oauth2-proxy.cfg:/etc/oauth2-proxy/oauth2-proxy.cfg:ro
+    ports:
+      - "127.0.0.1:18480:18480"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

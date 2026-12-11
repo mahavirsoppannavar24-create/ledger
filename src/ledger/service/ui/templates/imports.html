@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Imports{% endblock %}
+{% block content %}
+<h1>Imports</h1>
+<p class="lede">Upload a bank statement (OFX, QFX, CAMT.053, or CSV with a mapping profile) or an open-items export. Re-importing the same file changes nothing.</p>
+{% if result and kind == "statement" %}
+<section class="notice" role="status">
+  {% for r in result %}
+  <p><strong>Statement imported into {{ r.account.display_name }}.</strong> Format {{ r.format.value | upper }}, {{ r.transactions }} transactions{% if r.period_start %} from {{ r.period_start.isoformat() }} to {{ r.period_end.isoformat() if r.period_end else "?" }}{% endif %}: {{ r.summary.created }} new, {{ r.summary.updated }} changed, {{ r.summary.unchanged }} unchanged.</p>
+  {% for w in r.warnings %}<p>{{ w }}</p>{% endfor %}
+  {% endfor %}
+</section>
+{% elif result and kind == "items" %}
+<section class="notice" role="status">
+  <p><strong>Open items imported with profile {{ result.profile }}.</strong> Items: {{ result.items.created }} new, {{ result.items.updated }} changed, {{ result.items.unchanged }} unchanged. Counterparties: {{ result.counterparties.created }} new, {{ result.counterparties.updated }} changed.</p>
+  {% for w in result.warnings %}<p>{{ w }}</p>{% endfor %}
+</section>
+{% endif %}
+{% if "import" in can %}
+<div class="decide">
+  <form class="panel" method="post" action="{{ prefix }}/w/{{ ws }}/imports/statement" enctype="multipart/form-data">
+    <h2>Bank statement</h2>
+    <label for="statement-file">File</label>
+    <input id="statement-file" name="file" type="file" required>
+    <label for="statement-profile">Mapping profile <span class="hint">CSV only, for example bank-signed-us</span></label>
+    <input id="statement-profile" name="profile" type="text">
+    <label for="statement-account">Account label <span class="hint">CSV only: which account the file belongs to, for example the last four digits</span></label>
+    <input id="statement-account" name="account_reference" type="text" maxlength="64">
+    <div class="actions"><button type="submit">Import statement</button></div>
+  </form>
+  <form class="panel" method="post" action="{{ prefix }}/w/{{ ws }}/imports/items" enctype="multipart/form-data">
+    <h2>Open invoices or bills</h2>
+    <label for="items-file">File</label>
+    <input id="items-file" name="file" type="file" required>
+    <label for="items-profile">Mapping profile <span class="hint">for example items-ar-invoices</span></label>
+    <input id="items-profile" name="profile" type="text" required>
+    <div class="actions"><button type="submit">Import items</button></div>
+  </form>
+</div>
+{% endif %}
+<h2>Bank accounts</h2>
+{% if accounts %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Account</th><th scope="col">Currency</th><th scope="col">Account id</th></tr></thead>
+  <tbody>
+  {% for a in accounts %}<tr><td>{{ a.display_name }}</td><td>{{ a.currency }}</td><td class="id">{{ a.account_id }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}<p>No bank account yet. Importing a statement creates one.</p>{% endif %}
+{% endblock %}

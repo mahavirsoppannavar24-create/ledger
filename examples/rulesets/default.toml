@@ -1,0 +1,261 @@
+# Example matching rule set.
+#
+# A rule set is versioned configuration: every proposal records the rule set id
+# (name@version#content-hash) it was produced under, and adjustments cite the rule that allowed
+# them. Change a value -> change the version. The m/u probabilities below are starting values
+# for Fellegi-Sunter scoring; calibrate them on labelled history for a real deployment.
+#
+# Changelog
+# 1.3.0  classification.propose_min_millibits 6000 -> 3000 (see the comment there).
+# 1.2.0  previous release; values otherwise unchanged in 1.3.0.
+
+[meta]
+name = "default"
+version = "1.3.0"
+description = "General-purpose AR/AP matching for small-business bank feeds"
+
+[normalization]
+# Prefixes payment processors and banks put in front of the payer name.
+processor_prefixes = [
+  "ACH CREDIT", "ACH DEBIT", "ACH DEPOSIT", "ACH PMT", "ACH", "WIRE IN", "WIRE OUT",
+  "INCOMING WIRE", "OUTGOING WIRE", "ZELLE FROM", "ZELLE TO", "ZELLE PAYMENT FROM",
+  "MOBILE DEPOSIT", "REMOTE DEPOSIT", "DEPOSIT", "ONLINE TRANSFER FROM", "ONLINE TRANSFER TO",
+  "POS PURCHASE", "DEBIT CARD PURCHASE", "CHECKCARD", "STRIPE TRANSFER", "SQUARE INC",
+  "PAYPAL TRANSFER", "BILL PAY", "ORIG CO NAME:",
+]
+stopwords = ["THE", "AND", "OF", "PAYMENT", "PMT", "PAY", "INV", "INVOICE", "REF", "FROM", "TO"]
+legal_suffixes = [
+  "INC", "INCORPORATED", "LLC", "L L C", "LTD", "LIMITED", "CORP", "CORPORATION", "CO",
+  "COMPANY", "LLP", "LP", "PLC", "GMBH", "AG", "SA", "SARL", "BV", "PTY", "PC", "PLLC",
+]
+strip_reference_leading_zeros = true
+min_name_token_length = 2
+
+[[normalization.noise_patterns]]
+name = "ach_trace"
+regex = '\bTRACE\s*#?\s*\d{6,}\b'
+
+[[normalization.noise_patterns]]
+name = "ach_company_id"
+regex = '\b(?:CO\s*ID|ID)\s*:?\s*\d{9,10}\b'
+
+[[normalization.noise_patterns]]
+name = "card_mask"
+regex = '(?:\bX{2,}|\*{2,})\d{4}\b'
+
+[[normalization.noise_patterns]]
+name = "date_stamp"
+regex = '\b\d{1,2}/\d{1,2}(?:/\d{2,4})?\b'
+
+[[normalization.reference_patterns]]
+kind = "invoice"
+regex = '\b(?:INV(?:OICE)?|BILL)\s*(?:NO\.?|NUM(?:BER)?|#)?\s*[:#-]?\s*([A-Z]{0,4}-?\d{3,12})\b'
+min_length = 3
+
+[[normalization.reference_patterns]]
+kind = "check"
+regex = '\b(?:CHECK|CHK|CHQ)\s*(?:NO\.?|#)?\s*(\d{3,10})\b'
+min_length = 3
+
+[[normalization.reference_patterns]]
+kind = "po"
+regex = '\bP\.?O\.?(?:\s*(?:NO\.?|#)\s*|\s*[:#-]\s*|\s+|(?=\d))([A-Z0-9-]{3,20})\b'
+min_length = 3
+
+[[normalization.reference_patterns]]
+kind = "unit"
+regex = '\b(?:UNIT|APT|SUITE|STE)(?:\s*#\s*|\s+|(?=\d))([A-Z0-9-]{1,8})\b'
+min_length = 1
+
+[[normalization.reference_patterns]]
+kind = "generic"
+regex = '\b([A-Z]{1,4}-\d{3,12})\b'
+min_length = 4
+
+[entities]
+cluster_link_min_permille = 920
+cluster_require_shared_rare_token = true
+rare_token_max_frequency_permille = 50
+txn_top_k = 5
+truncation_min_chars = 10
+strong_permille = 900
+good_permille = 800
+weak_permille = 650
+
+[candidates]
+receivable_window = { days_before_issue = 3, days_after_due = 180 }
+payable_window = { days_before_issue = 3, days_after_due = 120 }
+default_net_days = 30
+late_short_days = 30
+late_long_days = 90
+max_candidates_per_transaction = 60
+max_component_transactions = 400
+max_component_edges = 6000
+sparsify_step_millibits = 1000
+
+[scoring]
+prior_match_probability = 0.01
+# Evidence from language-model interpretation of remittance text may add at most this much
+# (one bit = 1000 millibits); it can support a match, never carry one alone.
+max_llm_evidence_millibits = 4000
+
+[[scoring.features]]
+name = "reference"
+levels = [
+  { level = "doc_number_exact", m = 0.55, u = 0.0005 },
+  { level = "remittance_exact", m = 0.25, u = 0.0005 },
+  { level = "remittance_llm", m = 0.08, u = 0.002 },
+  { level = "partial_suffix", m = 0.04, u = 0.01 },
+  { level = "conflict", m = 0.01, u = 0.08 },
+  { level = "absent", m = 0.07, u = 0.9075 },
+]
+
+[[scoring.features]]
+name = "entity"
+levels = [
+  { level = "alias_exact", m = 0.45, u = 0.002 },
+  { level = "strong", m = 0.25, u = 0.01 },
+  { level = "good", m = 0.12, u = 0.03 },
+  { level = "weak", m = 0.05, u = 0.07 },
+  { level = "mismatch", m = 0.03, u = 0.788 },
+  { level = "unknown", m = 0.10, u = 0.10 },
+]
+
+[[scoring.features]]
+name = "date"
+levels = [
+  { level = "before_issue", m = 0.02, u = 0.10 },
+  { level = "within_terms", m = 0.70, u = 0.35 },
+  { level = "late_short", m = 0.18, u = 0.20 },
+  { level = "late_long", m = 0.07, u = 0.20 },
+  { level = "late_beyond", m = 0.03, u = 0.15 },
+]
+
+[[scoring.features]]
+name = "memo"
+levels = [
+  { level = "two_or_more", m = 0.15, u = 0.01 },
+  { level = "one", m = 0.25, u = 0.08 },
+  { level = "none", m = 0.60, u = 0.91 },
+]
+
+# For "exact" and "within_rule" the u value is a cap: the engine computes u per transaction
+# from how many open items (and item combinations) could reach the amount by chance.
+[[scoring.features]]
+name = "amount"
+levels = [
+  { level = "exact", m = 0.80, u = 0.50 },
+  { level = "within_rule", m = 0.10, u = 0.50 },
+  { level = "partial_equal_installment", m = 0.04, u = 0.01 },
+  { level = "partial_other", m = 0.02, u = 0.05 },
+]
+
+[patterns]
+max_group_size = 8
+max_patterns_per_transaction = 64
+max_search_nodes_per_transaction = 200000
+allow_partial = true
+partial_requires = "reference_or_entity"
+max_installments = 12
+group_size_probabilities = [0.80, 0.09, 0.04, 0.025, 0.015, 0.01, 0.007, 0.005]
+
+[[adjustments]]
+id = "card-processor-fee"
+kind = "bank_fee"
+label = "Payment processor fee netted from deposit"
+directions = ["receivable"]
+max_abs = { USD = 250.00, CAD = 300.00, EUR = 250.00, GBP = 200.00 }
+max_rate = 0.04
+description_regex = '\b(?:STRIPE|SQUARE|PAYPAL|SHOPIFY|CLOVER)\b'
+penalty_millibits = 1500
+
+[[adjustments]]
+id = "wire-fee-in"
+kind = "bank_fee"
+label = "Incoming wire fee"
+directions = ["receivable"]
+max_abs = { USD = 50.00, CAD = 50.00, EUR = 50.00, GBP = 40.00 }
+description_regex = '\bWIRE\b'
+penalty_millibits = 2000
+
+[[adjustments]]
+id = "wire-fee-out"
+kind = "bank_fee"
+label = "Outgoing wire fee"
+directions = ["payable"]
+max_abs = { USD = 50.00, CAD = 50.00, EUR = 50.00, GBP = 40.00 }
+description_regex = '\bWIRE\b'
+penalty_millibits = 2000
+
+[[adjustments]]
+id = "early-payment-discount"
+kind = "early_payment_discount"
+label = "Early-payment discount per invoice terms"
+directions = ["receivable", "payable"]
+max_abs = { USD = 5000.00, CAD = 5000.00, EUR = 5000.00, GBP = 5000.00 }
+max_rate = 0.05
+penalty_millibits = 1000
+rounding = "half_up"
+tolerance_minor = 1
+grace_days = 3
+
+[[adjustments]]
+id = "short-pay-writeoff"
+kind = "short_pay_writeoff"
+label = "Small short payment written off"
+directions = ["receivable"]
+max_abs = { USD = 5.00, CAD = 5.00, EUR = 5.00, GBP = 5.00 }
+max_rate = 0.01
+penalty_millibits = 3000
+
+[[adjustments]]
+id = "overpayment-credit"
+kind = "overpayment"
+label = "Overpayment held as unapplied credit"
+directions = ["receivable", "payable"]
+max_abs = { USD = 500.00, CAD = 500.00, EUR = 500.00, GBP = 500.00 }
+max_rate = 0.10
+penalty_millibits = 3000
+
+[classification]
+# A pattern's score is its log2 posterior odds against leaving the payment unmatched (prior and
+# look-elsewhere-corrected amount evidence included), and the margin is its log2 odds against the
+# best other selection of the component. Both are evidence against a competing explanation, so
+# both require the same 3 bits (8:1). Until 1.2.0 the score had to reach 6 bits (64:1) with no
+# derivation for the asymmetry. The value is an empirical choice, not a calibrated one: with
+# calibrated m/u values 8:1 would allow about one wrong proposal in nine at the threshold; the
+# starting values here are conservative, so measured precision is much higher. On the SYNTHETIC
+# benchmark's tuning seeds 101-105 (1k and 5k scenarios, never the reporting seed) the readings
+# with score in [3000, 6000) and margin >= 3000 were correct in 2640 of 2641 cases, and lowering
+# the threshold raised recall by 0.07-0.12 per seed while precision stayed at or above 0.9998.
+# Re-measure on labelled history before relying on this value for a real book. A margin never
+# exceeds its score, so with propose_min <= margin_min a reading below the bar is reported as
+# ambiguous_match, not low_confidence_match.
+propose_min_millibits = 3000
+margin_min_millibits = 3000
+# Lowest score a reading may have to be listed for the reviewer, or to make an unmatched payment
+# ambiguous between two close readings. Negative on purpose: a reading below 0 mb is one the
+# model prefers to leave unmatched (never proposed or selected), but a payment that names only
+# the payer, or nets a fee without a reference, typically scores a few bits below zero and the
+# reviewer should still see which items were considered.
+suggest_min_millibits = -10000
+max_alternatives = 3
+
+[duplicates]
+item_amount_tolerance_minor = 0
+item_amount_tolerance_rate = 0
+item_date_window_days = 7
+item_doc_number_max_edit_distance = 1
+txn_date_window_days = 3
+quarantine_items = true
+
+[solver]
+random_seed = 0
+max_deterministic_time_per_component = 20.0
+max_deterministic_time_per_margin = 5.0
+fast_path_one_to_one = true
+
+[approval]
+four_eyes_threshold = { USD = 10000.00, CAD = 13000.00, EUR = 9000.00, GBP = 8000.00 }
+four_eyes_for_writeoffs = true
+separate_preparer_and_approver = true

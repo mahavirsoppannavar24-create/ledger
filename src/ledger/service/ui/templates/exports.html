@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import state %}
+{% block title %}Exports{% endblock %}
+{% block content %}
+<h1>Exports</h1>
+<p class="lede">An export packages approved matches as CSV and JSON for import into the accounting system. After importing it there, mark each match posted.</p>
+{% if "export" in can %}
+<form class="panel" method="post" action="{{ prefix }}/w/{{ ws }}/exports">
+  <h2>Create an export</h2>
+  {% if approved %}
+  <fieldset>
+    <legend>Approved matches</legend>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Include</th><th scope="col">Explanation</th><th scope="col" class="num">Amount</th></tr></thead>
+      <tbody>
+      {% for rec in approved %}
+        <tr><td><input type="checkbox" id="p-{{ rec.proposal_uuid }}" name="proposal_uuid" value="{{ rec.proposal_uuid }}" checked></td><td><label class="check" for="p-{{ rec.proposal_uuid }}">{{ rec.proposal.explanation.headline }}</label></td><td class="num">{{ rec.proposal.txn_amount | signed_money }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </fieldset>
+  <label for="kind">Destination</label>
+  <select id="kind" name="kind">
+    {% for k in kinds %}<option value="{{ k }}"{% if k == "file" %} selected{% endif %}>{{ "File package (CSV and JSON)" if k == "file" else "QuickBooks Online (write-back)" }}</option>{% endfor %}
+  </select>
+  <div class="actions"><button type="submit">Create export</button></div>
+  {% else %}
+  <p>No approved match is waiting to be exported.</p>
+  {% endif %}
+</form>
+{% endif %}
+<h2>Previous exports</h2>
+{% if created %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Export</th><th scope="col">Destination</th><th scope="col" class="num">Matches</th><th scope="col">Created by</th><th scope="col">Created</th></tr></thead>
+  <tbody>
+  {% for e in created %}
+    <tr><td><a class="id" href="{{ prefix }}/w/{{ ws }}/exports/{{ e.export_id }}">{{ e.export_id | short }}</a></td><td>{{ e.kind | label }}</td><td class="num">{{ e.count if e.count is not none else "-" }}</td><td>{{ e.by }}</td><td>{{ e.at | timestamp }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}<p>No export has been created yet.</p>{% endif %}
+{% endblock %}

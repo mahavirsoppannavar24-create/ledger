@@ -1,0 +1,112 @@
+{% macro state(value) -%}
+<span class="state state-{{ value }}">{{ value | label }}</span>
+{%- endmacro %}
+
+{% macro allocations_table(allocations, caption, current_items=none) -%}
+<div class="table-wrap">
+<table>
+  <caption>{{ caption }}</caption>
+  <thead><tr><th scope="col">Item</th>{% if current_items %}<th scope="col">Document</th><th scope="col" class="num">Open now</th>{% endif %}<th scope="col" class="num">Amount</th><th scope="col">Effect</th><th scope="col">Item version</th></tr></thead>
+  <tbody>
+  {% for a in allocations %}
+    {% set it = current_items.get(a.item_id) if current_items else none %}
+    <tr><td class="id">{{ a.item_id }}</td>{% if current_items %}<td>{{ (it.doc_number or "no number") if it else "not found" }}</td><td class="num">{{ (it.open_amount | money) if it else "" }}</td>{% endif %}<td class="num">{{ a.amount | money }}</td><td>{{ "Settles the item" if a.settles_item else "Part-pays the item" }}</td><td class="id">{{ a.item_version }}{% if it and it.version != a.item_version %} <span class="muted">(item changed since: now {{ it.version }})</span>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{%- endmacro %}
+
+{% macro adjustments_table(adjustments, caption) -%}
+<div class="table-wrap">
+<table>
+  <caption>{{ caption }}</caption>
+  <thead><tr><th scope="col">Adjustment</th><th scope="col">Rule</th><th scope="col" class="num">Amount</th><th scope="col">Item</th></tr></thead>
+  <tbody>
+  {% for a in adjustments %}
+    <tr><td>{{ a.label }} <span class="muted">({{ a.kind.value | label }})</span></td><td class="id">{{ a.rule_id }}</td><td class="num">{{ a.amount | money }}</td><td class="id">{{ a.item_id or "Whole payment" }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{%- endmacro %}
+
+{% macro explanation_block(e) -%}
+<p>{{ e.headline }}</p>
+<dl class="facts">
+  <dt>Score</dt><dd>{{ e.score_millibits | bits }} bits</dd>
+  <dt>Margin over the next explanation</dt><dd>{{ e.margin_millibits | bits }} bits</dd>
+</dl>
+{% if e.terms %}
+<h3 id="terms">Evidence terms</h3>
+<p class="muted">Each term is the log-likelihood ratio of one feature, in bits; the terms add up to the score.</p>
+<div class="table-wrap">
+<table aria-describedby="terms">
+  <thead><tr><th scope="col">Feature</th><th scope="col">Level</th><th scope="col" class="num">Weight (bits)</th><th scope="col" class="num">m</th><th scope="col" class="num">u</th><th scope="col">Item</th><th scope="col">Detail</th></tr></thead>
+  <tbody>
+  {% for t in e.terms %}
+    <tr><td>{{ t.feature }}</td><td>{{ t.level }}</td><td class="num{% if t.weight_millibits < 0 %} neg{% endif %}">{{ t.weight_millibits | bits }}</td><td class="num">{{ t.m | decimal }}</td><td class="num">{{ t.u | decimal }}</td><td class="id">{{ t.item_id | short if t.item_id else "-" }}</td><td>{{ t.detail }}</td></tr>
+  {% endfor %}
+  </tbody>
+  {% if e.score_millibits is not none %}
+  <tfoot><tr><td colspan="2">Score</td><td class="num">{{ e.score_millibits | bits }}</td><td colspan="4"></td></tr></tfoot>
+  {% endif %}
+</table>
+</div>
+{% endif %}
+{% if e.alternatives %}
+<h3>Alternatives considered</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Rank</th><th scope="col">Explanation</th><th scope="col" class="num">Score (bits)</th><th scope="col">Allocations</th><th scope="col">Adjustments</th></tr></thead>
+  <tbody>
+  {% for alt in e.alternatives %}
+    <tr>
+      <td class="num">{{ loop.index }}</td>
+      <td>{{ alt.label }}</td>
+      <td class="num">{{ alt.score_millibits | bits }}</td>
+      <td>{% for a in alt.allocations %}<span class="id">{{ a.item_id | short }}</span> {{ a.amount | money }}{% if not loop.last %}<br>{% endif %}{% else %}None{% endfor %}</td>
+      <td>{% for a in alt.adjustments %}{{ a.label }} {{ a.amount | money }}{% if not loop.last %}<br>{% endif %}{% else %}None{% endfor %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% if e.notes %}
+<h3>Decision notes</h3>
+<ul>{% for n in e.notes %}<li>{{ n }}</li>{% endfor %}</ul>
+{% endif %}
+{% if e.citations %}
+<h3>Evidence citations</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Evidence</th><th scope="col">Source</th><th scope="col">Extractor</th><th scope="col">Document</th><th scope="col">Location</th><th scope="col" class="num">Confidence</th></tr></thead>
+  <tbody>
+  {% for c in e.citations %}
+    {% set p = c.provenance %}
+    <tr>
+      <td>{{ c.description }}</td>
+      {% if p %}
+      <td>{{ p.source.value | label }}</td>
+      <td>{{ p.extractor }} {{ p.extractor_version }}</td>
+      <td class="id">{{ p.document_id or "-" }}</td>
+      <td>{% if p.page is not none %}page {{ p.page }}{% endif %}{% if p.span_offset is not none %} from character {{ p.span_offset }}{% if p.span_length is not none %}, {{ p.span_length }} characters{% endif %}{% endif %}{% if p.page is none and p.span_offset is none %}-{% endif %}</td>
+      <td class="num">{{ p.confidence | decimal }}</td>
+      {% else %}
+      <td colspan="5" class="muted">No provenance recorded</td>
+      {% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{%- endmacro %}
+
+{% macro pager(base, offset, size, count) -%}
+<nav class="pager" aria-label="Pages">
+  {% if offset > 0 %}<a href="{{ base }}offset={{ [offset - size, 0] | max }}">Previous page</a>{% endif %}
+  {% if count >= size %}<a href="{{ base }}offset={{ offset + size }}">Next page</a>{% endif %}
+</nav>
+{%- endmacro %}

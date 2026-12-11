@@ -1,0 +1,24 @@
+# Bank CSV with one signed amount column, US number format, running balance.
+# Column names are the ones this generic export uses; copy and rename for your own bank.
+name = "generic-signed-us"
+date_column = "Date"
+date_format = "%m/%d/%Y"
+description_columns = ["Description", "Memo"]
+currency = "USD"
+reference_column = "Ref"
+balance_column = "Balance"
+
+[dialect]
+delimiter = ","
+encoding = "utf-8-sig"
+skip_rows = 0
+
+[numbers]
+decimal_separator = "."
+group_separator = ","
+
+[amounts]
+convention = "signed"
+amount = "Amount"
+# Set to true when the export lists outflows as positive numbers.
+outflow_positive = false

@@ -1,0 +1,24 @@
+{
+  "warnings": null,
+  "intuitObject": null,
+  "fault": {
+    "error": [
+      {
+        "message": "message=AuthenticationFailed; errorCode=003200; statusCode=401",
+        "detail": "Token revoked",
+        "code": "3200",
+        "element": null
+      }
+    ],
+    "type": "AUTHENTICATION"
+  },
+  "report": null,
+  "queryResponse": null,
+  "batchItemResponse": [],
+  "attachableResponse": [],
+  "syncErrorResponse": null,
+  "requestId": null,
+  "time": 1772452801000,
+  "status": null,
+  "cdcresponse": []
+}

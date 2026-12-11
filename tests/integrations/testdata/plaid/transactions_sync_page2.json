@@ -1,0 +1,73 @@
+{
+  "accounts": [
+    {
+      "account_id": "BxBXxLj1m4HMXBm9WZZmCWVbPjX16EHwv99vp",
+      "balances": {"available": 21.54, "current": 21.54, "iso_currency_code": "USD", "limit": null, "unofficial_currency_code": null},
+      "mask": "0000",
+      "name": "Plaid Checking",
+      "official_name": "Plaid Gold Standard 0% Interest Checking",
+      "subtype": "checking",
+      "type": "depository"
+    }
+  ],
+  "added": [
+    {
+      "account_id": "BxBXxLj1m4HMXBm9WZZmCWVbPjX16EHwv99vp",
+      "account_owner": null,
+      "amount": 89.40,
+      "iso_currency_code": "USD",
+      "unofficial_currency_code": null,
+      "authorized_date": "2026-02-28",
+      "authorized_datetime": null,
+      "check_number": null,
+      "counterparties": [],
+      "date": "2026-03-01",
+      "datetime": null,
+      "logo_url": null,
+      "merchant_name": "City Hardware",
+      "name": "CITY HARDWARE #0042",
+      "original_description": "POS DEBIT CITY HARDWARE #0042",
+      "payment_channel": "in store",
+      "payment_meta": {"by_order_of": null, "payee": null, "payer": null, "payment_method": null, "payment_processor": null, "ppd_id": null, "reason": null, "reference_number": null},
+      "pending": false,
+      "pending_transaction_id": "pending-hw-0042",
+      "transaction_code": null,
+      "transaction_id": "posted-hw-0042",
+      "transaction_type": "place",
+      "website": null
+    },
+    {
+      "account_id": "BxBXxLj1m4HMXBm9WZZmCWVbPjX16EHwv99vp",
+      "account_owner": null,
+      "amount": 2400,
+      "iso_currency_code": "USD",
+      "unofficial_currency_code": null,
+      "authorized_date": null,
+      "authorized_datetime": null,
+      "check_number": "1187",
+      "counterparties": [],
+      "date": "2026-03-01",
+      "datetime": null,
+      "logo_url": null,
+      "merchant_name": null,
+      "name": "CHECK 1187",
+      "original_description": null,
+      "payment_channel": "other",
+      "payment_meta": {"by_order_of": null, "payee": "Fabrikam Roofing", "payer": "Northwind Rentals LLC", "payment_method": null, "payment_processor": null, "ppd_id": null, "reason": null, "reference_number": null},
+      "pending": false,
+      "pending_transaction_id": null,
+      "transaction_code": null,
+      "transaction_id": "check-1187",
+      "transaction_type": "special",
+      "website": null
+    }
+  ],
+  "modified": [],
+  "removed": [
+    {"account_id": "BxBXxLj1m4HMXBm9WZZmCWVbPjX16EHwv99vp", "transaction_id": "pending-hw-0042"}
+  ],
+  "next_cursor": "tVUUL15lYQN5rBnfDIc1I8xudpGdIlw9nsgeXWvhOfkECvUeR663i3Dt1uf/94S8ASkitgLcIiOSqNwzzp+bh89kirazha5vuZHBb2ZA5NtCDkkW",
+  "has_more": false,
+  "transactions_update_status": "HISTORICAL_UPDATE_COMPLETE",
+  "request_id": "Wvhy9PZHQLV8njG"
+}

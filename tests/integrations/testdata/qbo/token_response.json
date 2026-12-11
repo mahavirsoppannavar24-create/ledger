@@ -1,0 +1,7 @@
+{
+  "token_type": "bearer",
+  "expires_in": 3600,
+  "refresh_token": "AB11780000000rotatedRefreshTokenValue0002",
+  "x_refresh_token_expires_in": 8640000,
+  "access_token": "eyJlbmMiOiJBMTI4Q0JDLUhTMjU2IiwiYWxnIjoiZGlyIn0..accessTokenTestValue0002"
+}

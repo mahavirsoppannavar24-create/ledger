@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ message }}{% endblock %}
+{% block content %}
+<h1>The request was not completed</h1>
+<div class="problem" role="alert">
+  <p><strong>{{ message }}</strong></p>
+  <p>{{ hint }}</p>
+  {% if details %}
+  <ul>
+    {% for key, value in details | dictsort %}
+    <li>{{ key | label }}: {% if value is string %}{{ value }}{% elif value is mapping %}{{ value | tojson }}{% elif value is iterable %}{% for v in value %}{{ v if v is string else (v | tojson) }}{% if not loop.last %}; {% endif %}{% endfor %}{% else %}{{ value }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+<p class="muted">Error code <span class="id">{{ code }}</span>{% if request_id %}, request <span class="id">{{ request_id }}</span>{% endif %}.</p>
+<p><a href="{{ prefix }}/{% if ws %}w/{{ ws }}/proposals{% endif %}">Return to the {{ "proposal queue" if ws else "workspace list" }}</a></p>
+{% endblock %}

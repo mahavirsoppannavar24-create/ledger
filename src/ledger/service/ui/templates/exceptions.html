@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import state, pager %}
+{% block title %}Exceptions{% endblock %}
+{% block content %}
+<h1>Exceptions</h1>
+<p class="lede">Transactions and items the engine did not propose a match for, with the reason. Resolve each one, or build a manual match.</p>
+<form class="panel" method="get" action="{{ prefix }}/w/{{ ws }}/exceptions">
+  <div class="fields">
+    <div><label for="state">State</label>
+      <select id="state" name="state">
+        {% for s in states %}<option value="{{ s }}"{% if s == state %} selected{% endif %}>{{ s | label }}</option>{% endfor %}
+        <option value="all"{% if state == "all" %} selected{% endif %}>All states</option>
+      </select></div>
+    <div><label for="run_id">Run id</label><input id="run_id" name="run_id" type="text" value="{{ run_id }}"></div>
+    <button type="submit" class="secondary">Apply filter</button>
+  </div>
+</form>
+{% if exceptions %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Kind</th><th scope="col">Explanation</th><th scope="col" class="num">Transactions</th><th scope="col" class="num">Items</th><th scope="col">State</th></tr></thead>
+  <tbody>
+  {% for ex in exceptions %}
+    <tr><td>{{ ex.case.kind.value | label }}</td><td><a href="{{ prefix }}/w/{{ ws }}/exceptions/{{ ex.exception_uuid }}">{{ ex.case.explanation.headline }}</a></td><td class="num">{{ ex.case.txn_ids | length }}</td><td class="num">{{ ex.case.item_ids | length }}</td><td>{{ state(ex.state.value) }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{{ pager(prefix ~ "/w/" ~ ws ~ "/exceptions?state=" ~ (state | urlencode) ~ "&run_id=" ~ (run_id | urlencode) ~ "&", offset, page_size, exceptions | length) }}
+{% else %}
+<p>No exception in this state.</p>
+{% endif %}
+{% endblock %}

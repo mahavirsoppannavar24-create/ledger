@@ -1,0 +1,5 @@
+# SYNTHETIC benchmark scenario: party and noise counts chosen for about 1k bank
+# transactions. Every other setting is the ScenarioConfig default (ledger.bench.generator).
+customers = 160
+vendors = 48
+noise_transactions = 80

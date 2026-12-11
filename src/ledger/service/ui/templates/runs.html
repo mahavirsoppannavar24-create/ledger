@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import state, pager %}
+{% block title %}Runs{% endblock %}
+{% block content %}
+<h1>Reconciliation runs</h1>
+<p class="lede">A run matches the workspace's unallocated bank transactions against open items with the active rule set. Its proposals then wait for review.</p>
+{% if "request_run" in can %}
+<form class="panel" method="post" action="{{ prefix }}/w/{{ ws }}/runs">
+  <h2>Request a run</h2>
+  <div class="fields">
+    <div><label for="as_of">As of</label><input id="as_of" name="as_of" type="date" value="{{ today }}" required></div>
+    <div><label for="mode">Matching</label>
+      <select id="mode" name="mode">
+        {% for m in modes %}<option value="{{ m }}"{% if m == "full" %} selected{% endif %}>{{ "Full (one-to-many, partials, adjustments)" if m == "full" else "One-to-one only" }}</option>{% endfor %}
+      </select></div>
+    <div><label for="booked_from">Booked from <span class="hint">optional</span></label><input id="booked_from" name="booked_from" type="date"></div>
+    <div><label for="booked_to">Booked to <span class="hint">optional</span></label><input id="booked_to" name="booked_to" type="date"></div>
+    {% if accounts %}
+    <div><label for="account_id">Accounts <span class="hint">none selected means all</span></label>
+      <select id="account_id" name="account_id" multiple>
+        {% for a in accounts %}<option value="{{ a.account_id }}">{{ a.display_name }} ({{ a.currency }})</option>{% endfor %}
+      </select></div>
+    {% endif %}
+  </div>
+  <div class="actions"><button type="submit">Request run</button></div>
+</form>
+{% endif %}
+{% if runs %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Run</th><th scope="col">Status</th><th scope="col">As of</th><th scope="col">Mode</th><th scope="col">Rule set</th><th scope="col">Requested by</th><th scope="col">Requested</th></tr></thead>
+  <tbody>
+  {% for r in runs %}
+    <tr>
+      <td><a class="id" href="{{ prefix }}/w/{{ ws }}/runs/{{ r.run_id }}">{{ r.run_id | short }}</a></td>
+      <td>{{ state(r.status.value) }}</td>
+      <td>{{ r.scope.as_of.isoformat() }}</td>
+      <td>{{ r.mode | label }}</td>
+      <td class="id">{{ r.ruleset_id }}</td>
+      <td>{{ r.requested_by }}</td>
+      <td>{{ r.created_at | timestamp }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{{ pager(prefix ~ "/w/" ~ ws ~ "/runs?", offset, page_size, runs | length) }}
+{% else %}
+<p>No run has been requested in this workspace yet.</p>
+{% endif %}
+{% endblock %}

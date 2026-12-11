@@ -1,0 +1,17 @@
+# Bank CSV with separate withdrawal and deposit columns, a stable transaction id and a
+# currency column. Debit and credit cells hold unsigned amounts.
+name = "generic-debit-credit"
+date_column = "Posted"
+date_format = "%Y-%m-%d"
+description_columns = ["Details"]
+currency_column = "Ccy"
+id_column = "Txn ID"
+
+[numbers]
+decimal_separator = "."
+group_separator = ","
+
+[amounts]
+convention = "debit_credit"
+debit = "Withdrawals"
+credit = "Deposits"

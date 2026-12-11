@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Records not imported{% endblock %}
+{% block content %}
+<h1>Records not imported</h1>
+<p class="lede">Records {{ connection.provider.value | label }} sent for {{ connection.display_name or connection.external_id }} that ledger could not represent. The sync moved past them; they are listed here so they can be entered or corrected in the source.</p>
+{% if rejections %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Provider id</th><th scope="col">Reason</th><th scope="col">Details</th><th scope="col">First seen</th><th scope="col">Last seen</th></tr></thead>
+  <tbody>
+  {% for r in rejections %}
+    <tr><td class="id">{{ r.external_id }}</td><td>{{ r.reason }}</td><td>{% for key, value in r.details | dictsort %}{% if value is not none %}{{ key | label }}: {{ value }}{% if not loop.last %}; {% endif %}{% endif %}{% endfor %}</td><td>{{ r.first_seen_at | timestamp }}</td><td>{{ r.last_seen_at | timestamp }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}<p>Every record this connection sent was imported.</p>{% endif %}
+<p><a href="{{ prefix }}/w/{{ ws }}/connections">Back to connections</a></p>
+{% endblock %}

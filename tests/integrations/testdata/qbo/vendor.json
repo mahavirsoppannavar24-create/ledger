@@ -1,0 +1,13 @@
+{
+  "Balance": 2400.00,
+  "Vendor1099": false,
+  "CurrencyRef": {"value": "USD", "name": "United States Dollar"},
+  "domain": "QBO",
+  "sparse": false,
+  "Id": "46",
+  "SyncToken": "0",
+  "MetaData": {"CreateTime": "2025-10-01T08:00:00-07:00", "LastUpdatedTime": "2025-10-01T08:00:00-07:00"},
+  "DisplayName": "Fabrikam Roofing",
+  "PrintOnCheckName": "Fabrikam Roofing Inc",
+  "Active": true
+}

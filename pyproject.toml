@@ -1,0 +1,106 @@
+[project]
+name = "ledger"
+version = "0.1.0"
+description = "Reconciliation and exception management: constrained-optimisation matching of bank activity against receivables and payables, with an append-only audit log."
+readme = { text = "Financial reconciliation engine and review service.", content-type = "text/plain" }
+requires-python = ">=3.12,<3.14"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Typing :: Typed",
+]
+dependencies = [
+  # Engine
+  "numpy==2.5.5",
+  "scipy==1.18.1",
+  "ortools==9.15.6755",
+  "rapidfuzz==3.14.7",
+  "pydantic==2.14.4",
+  # Ingest
+  "defusedxml==0.7.1",
+  # Service
+  "fastapi==0.167.0",
+  "uvicorn==0.56.0",
+  "jinja2==3.1.6",
+  "python-multipart==0.0.34",
+  "psycopg==3.3.10",
+  "psycopg-binary==3.3.10",
+  "psycopg-pool==3.3.4",
+  "pyjwt==2.15.1",
+  "cryptography==51.0.1",
+  # Provider adapters
+  "httpx==0.29.0",
+  "anthropic==2.20.0",
+  # CLI
+  "click==8.5.1",
+]
+
+[project.scripts]
+ledger = "ledger.cli:main"
+
+[dependency-groups]
+dev = [
+  "pytest==9.2.0",
+  "pytest-asyncio==1.5.0",
+  "pytest-xdist==3.8.0",
+  "pytest-timeout==2.4.0",
+  "hypothesis==6.170.40",
+  "ruff==0.17.7",
+  "mypy==2.4.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "ledger"
+module-root = "src"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PTH", "S", "DTZ", "ASYNC", "PERF", "PL"]
+ignore = [
+  "PLR0913",  # stage factories and records legitimately take many parameters
+  "PLR2004",  # numeric literals in tests and rule tables
+  "S101",     # assert is used in tests
+  "PLR0911",  # dispatch functions over type forms return per branch by design
+  "PLR0912",
+  "PLR0915",
+  "SIM905",   # whitespace-separated literal tables read better than long list literals
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "PLR0915", "PLC0415"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+mypy_path = ["src", "tests"]
+packages = ["ledger"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["ortools.*", "scipy.*", "defusedxml.*", "rapidfuzz.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "-ra --strict-markers --strict-config --import-mode=importlib"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+timeout = 300
+markers = [
+  "postgres: requires a PostgreSQL server (LEDGER_TEST_PG_ADMIN_DSN)",
+  "slow: long-running property or scaling tests",
+]
+filterwarnings = ["error"]
+xfail_strict = true

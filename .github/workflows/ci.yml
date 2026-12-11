@@ -1,0 +1,70 @@
+# Continuous integration: lint, type check and the full test suite against PostgreSQL.
+#
+# NOT EXECUTED: written for GitHub Actions and not run as part of this repository's checks.
+# The same steps run locally with `make check` (with LEDGER_TEST_PG_ADMIN_DSN pointing at a
+# PostgreSQL server whose role may create and drop ledger_test_* databases).
+#
+# The suite includes tests/e2e/cli/test_bench_results.py, which regenerates the 1k benchmark
+# scenario, re-runs it and fails if bench/results or bench/REPORT.md no longer match what the
+# shipped engine and rule set produce. An engine or rule-set change that moves the numbers must
+# commit regenerated results in the same change.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_DB: postgres
+          # Disposable service container reachable only from this job: no password.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      LEDGER_TEST_PG_ADMIN_DSN: postgresql://postgres@127.0.0.1:5432/postgres
+      UV_PYTHON_DOWNLOADS: automatic
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.14"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install Python and locked dependencies
+        run: uv sync --frozen
+
+      - name: Lint
+        run: make lint
+
+      - name: Type check
+        run: make typecheck
+
+      - name: Tests (PostgreSQL included)
+        run: uv run --frozen pytest -n 4

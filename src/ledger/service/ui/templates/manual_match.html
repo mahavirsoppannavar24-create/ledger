@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Manual match{% endblock %}
+{% block content %}
+<h1>Manual match</h1>
+<p class="lede">Allocate a bank transaction to open items by hand. Check the balance first: the match can be created only when the allocations equal the bank amount plus the signed adjustments.</p>
+
+{% if preview %}
+{% set pv = preview %}
+<section aria-labelledby="check-heading">
+  <h2 id="check-heading">Balance check</h2>
+  <p>Transaction <span class="id">{{ pv.txn.txn_id }}</span>: {{ pv.txn.description }}, booked {{ pv.txn.booked_date.isoformat() }}, {{ pv.txn.amount | signed_money }}. Rule set <span class="id">{{ pv.ruleset_id }}</span>.</p>
+  <div class="identity{% if not pv.balanced %} off{% endif %}" aria-describedby="check-verdict">
+    <div class="term"><span>Allocated to items</span><strong>{{ pv.allocated | money }}</strong></div>
+    <div class="op" aria-hidden="true">{{ "=" if pv.balanced else "vs" }}</div>
+    <div class="term"><span>Bank amount</span><strong>{{ pv.magnitude | money }}</strong></div>
+    <div class="op" aria-hidden="true">+</div>
+    <div class="term"><span>Signed adjustments</span><strong>{{ pv.adjusted | signed_money }}</strong></div>
+  </div>
+  <p id="check-verdict" class="identity-verdict{% if not pv.balanced %} off{% endif %}">{% if pv.balanced %}The match balances. Create it below, or change the rows and check again.{% else %}The match does not balance{% if not pv.problems %}: the allocations differ from the requirement by {{ pv.difference | signed_money }}{% endif %}.{% endif %}</p>
+  {% if pv.problems %}
+  <div class="problem" role="alert"><ul>{% for prob in pv.problems %}<li>{{ prob }}</li>{% endfor %}</ul></div>
+  {% endif %}
+  <div class="table-wrap">
+  <table>
+    <caption>Allocations as checked</caption>
+    <thead><tr><th scope="col">Item</th><th scope="col">Document</th><th scope="col" class="num">Effective open balance</th><th scope="col" class="num">Allocation</th><th scope="col">Check</th></tr></thead>
+    <tbody>
+    {% for a in pv.allocations %}
+      <tr><td class="id">{{ a.item_id }}</td><td>{{ a.doc_number or "-" }}</td><td class="num">{{ a.open_amount | money }}</td><td class="num">{{ a.amount | money }}</td><td>{{ a.problem or "Within the open balance" }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if pv.rules %}
+  <p class="muted">Adjustment rules of the active rule set for this transaction: {% for r in pv.rules if r.applies %}<span class="id">{{ r.rule_id }}</span> ({{ r.label }}){% if not loop.last %}, {% endif %}{% else %}none{% endfor %}.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<form class="panel" method="post" action="{{ prefix }}/w/{{ ws }}/manual-match/check">
+  <h2>{{ "Change the match" if preview else "Build the match" }}</h2>
+  <input type="hidden" name="exception_uuid" value="{{ exception_uuid }}">
+  <fieldset>
+    <legend>Transaction</legend>
+    <label for="txn_id">Transaction id</label>
+    <input id="txn_id" name="txn_id" type="text" value="{{ txn_id }}" required class="wide">
+  </fieldset>
+  <fieldset>
+    <legend>Allocations</legend>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Item id</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+      {% for i in range(item_ids | length) %}
+        <tr>
+          <td><label class="hint" for="item_id-{{ i }}">Item {{ i + 1 }}</label><input id="item_id-{{ i }}" name="item_id" type="text" value="{{ item_ids[i] }}" class="wide"></td>
+          <td><label class="hint" for="amount-{{ i }}">Amount {{ i + 1 }}</label><input id="amount-{{ i }}" name="amount" type="text" inputmode="decimal" value="{{ amounts[i] if i < (amounts | length) else '' }}" class="amount"></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Adjustments <span class="hint">optional; rule ids from the active rule set</span></legend>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Rule id</th><th scope="col">Amount</th><th scope="col">Item id (for item-level adjustments)</th></tr></thead>
+      <tbody>
+      {% for i in range(adj_rules | length) %}
+        <tr>
+          <td><label class="hint" for="adj_rule-{{ i }}">Rule {{ i + 1 }}</label><input id="adj_rule-{{ i }}" name="adj_rule" type="text" value="{{ adj_rules[i] }}"></td>
+          <td><label class="hint" for="adj_amount-{{ i }}">Amount {{ i + 1 }}</label><input id="adj_amount-{{ i }}" name="adj_amount" type="text" inputmode="decimal" value="{{ adj_amounts[i] }}" class="amount"></td>
+          <td><label class="hint" for="adj_item-{{ i }}">Item {{ i + 1 }}</label><input id="adj_item-{{ i }}" name="adj_item" type="text" value="{{ adj_items[i] }}" class="wide"></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </fieldset>
+  <label for="note">Note for the approver</label>
+  <textarea id="note" name="note" maxlength="2000">{{ note }}</textarea>
+  <div class="actions">
+    <button type="submit" class="secondary">Check balance</button>
+    {% if preview and preview.balanced %}
+    <button type="submit" formaction="{{ prefix }}/w/{{ ws }}/manual-match">Create manual match</button>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}

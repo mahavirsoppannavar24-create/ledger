@@ -1,0 +1,852 @@
+{
+  "abstention": {
+    "abstained": 4982,
+    "baseline_wrong": 2693,
+    "baseline_wrong_ci": {
+      "high": "0.5543",
+      "low": "0.5267"
+    },
+    "baseline_wrong_share": "0.5405"
+  },
+  "algorithm_version": "4",
+  "cases": [
+    {
+      "by_method": {
+        "a": {
+          "correct": 0,
+          "proposed": 855,
+          "recall": "0",
+          "wrong": 855
+        },
+        "b": {
+          "correct": 878,
+          "proposed": 882,
+          "recall": "0.6504",
+          "wrong": 4
+        },
+        "c": {
+          "correct": 749,
+          "proposed": 750,
+          "recall": "0.5548",
+          "wrong": 1
+        }
+      },
+      "case": "early_discount",
+      "dimension": "behaviour",
+      "transactions": 1350,
+      "unknowable": 22,
+      "with_truth": 1350
+    },
+    {
+      "by_method": {
+        "a": {
+          "correct": 10766,
+          "proposed": 10898,
+          "recall": "0.9839",
+          "wrong": 132
+        },
+        "b": {
+          "correct": 10270,
+          "proposed": 10294,
+          "recall": "0.9386",
+          "wrong": 24
+        },
+        "c": {
+          "correct": 9962,
+          "proposed": 9962,
+          "recall": "0.9104",
+          "wrong": 0
+        }
+      },
+      "case": "exact",
+      "dimension": "behaviour",
+      "transactions": 10942,
+      "unknowable": 116,
+      "with_truth": 10942
+    },
+    {
+      "by_method": {
+        "a": {
+          "correct": 2592,
+          "proposed": 2621,
+          "recall": "0.654",
+          "wrong": 29
+        },
+        "b": {
+          "correct": 0,
+          "proposed": 0,
+          "recall": "0",
+          "wrong": 0
+        },
+        "c": {
+          "correct": 2198,
+          "proposed": 2198,
+          "recall": "0.5546",
+          "wrong": 0
+        }
+      },
+      "case": "installment",
+      "dimension": "behaviour",
+      "transactions": 3963,
+      "unknowable": 611,
+      "with_truth": 3963
+    },
+    {
+      "by_method": {
+        "a": {
+          "correct": 1171,
+          "proposed": 1201,
+          "recall": "0.5956",
+          "wrong": 30
+        },
+        "b": {
+          "correct": 0,
+          "proposed": 191,
+          "recall": "0",
+          "wrong": 191
+        },
+        "c": {
+          "correct": 1460,
+          "proposed": 1461,
+          "recall": "0.7426",
+          "wrong": 1
+        }
+      },
+      "case": "lumped",
+      "dimension": "behaviour",
+      "transactions": 1966,
+      "unknowable": 60,
+      "with_truth": 1966
+    },
+    {
+      "by_method": {
+        "a": {
+          "correct": 0,
+          "proposed": 0,
+          "recall": null,
+          "wrong": 0
+        },
+        "b": {
+          "correct": 0,
+          "proposed": 0,
+          "recall": null,
+          "wrong": 0
+        },
+        "c": {
+          "correct": 0,
+          "proposed": 0,
+          "recall": null,
+          "wrong": 0
+        }
+      },
+      "case": "noise",
+      "dimension": "behaviour",
+      "transactions": 1600,
+      "unknowable": 0,
+      "with_truth": 0
+    },
+    {
+      "by_method": {
+        "a": {
+          "correct": 371,
+          "proposed": 376,
+          "recall": "0.6397",
+          "wrong": 5
+        },
+        "b": {
+          "correct": 331,
+          "proposed": 333,
+          "recall": "0.5707",
+          "wrong": 2
+        },
+        "c": {
+          "correct": 314,
+          "proposed": 314,
+          "recall": "0.5414",
+          "wrong": 0
+        }
+      },
+      "case": "overpayment",
+      "dimension": "behaviour",
+      "transactions": 580,
+      "unknowable": 3,
+      "with_truth": 580
+    },
+    {
+      "by_method": {
+        "a": {
+          "correct": 0,
+          "proposed": 551,
+          "recall": "0",
+          "wrong": 551
+        },
+        "b": {
+          "correct": 545,
+          "proposed": 545,
+          "recall": "0.6535",
+          "wrong": 0
+        },
+        "c": {
+          "correct": 440,
+          "proposed": 440,
+          "recall": "0.5276",
+          "wrong": 0
+        }
+      },
+      "case": "processor_fee",
+      "dimension": "behaviour",
+      "transactions": 834,
+      "unknowable": 9,
+      "with_truth": 834
+    },
+    {
+      "by_method": {
+        "a": {
+          "correct": 0,
+          "proposed": 372,
+          "recall": "0",
+          "wrong": 372
+        },
+        "b": {
+          "correct": 461,
+          "proposed": 462,
+          "recall": "0.8088",
+          "wrong": 1
+        },
+        "c": {
+          "correct": 343,
+          "proposed": 343,
+          "recall": "0.6018",
+          "wrong": 0
+        }
+      },
+      "case": "short_pay",
+      "dimension": "behaviour",
+      "transactions": 570,
+      "unknowable": 5,
+      "with_truth": 570
+    },
+    {
+      "by_method": {
+        "a": {
+          "correct": 202,
+          "proposed": 202,
+          "recall": "0.6601",
+          "wrong": 0
+        },
+        "b": {
+          "correct": 217,
+          "proposed": 219,
+          "recall": "0.7092",
+          "wrong": 2
+        },
+        "c": {
+          "correct": 197,
+          "proposed": 197,
+          "recall": "0.6438",
+          "wrong": 0
+        }
+      },
+      "case": "wire_fee",
+      "dimension": "behaviour",
+      "transactions": 306,
+      "unknowable": 6,
+      "with_truth": 306
+    },
+    {
+      "by_method": {
+        "a": {
+          "correct": 11466,
+          "proposed": 13247,
+          "recall": "0.8515",
+          "wrong": 1781
+        },
+        "b": {
+          "correct": 9457,
+          "proposed": 9663,
+          "recall": "0.7023",
+          "wrong": 206
+        },
+        "c": {
+          "correct": 12346,
+          "proposed": 12346,
+          "recall": "0.9168",
+          "wrong": 0
+        }
+      },
+      "case": "exact",
+      "dimension": "reference",
+      "transactions": 13466,
+      "unknowable": 85,
+      "with_truth": 13466
+    },
+    {
+      "by_method": {
+        "a": {
+          "correct": 3283,
+          "proposed": 3299,
+          "recall": "0.5277",
+          "wrong": 16
+        },
+        "b": {
+          "correct": 2848,
+          "proposed": 2858,
+          "recall": "0.4578",
+          "wrong": 10
+        },
+        "c": {
+          "correct": 2881,
+          "proposed": 2881,
+          "recall": "0.4631",
+          "wrong": 0
+        }
+      },
+      "case": "missing",
+      "dimension": "reference",
+      "transactions": 6221,
+      "unknowable": 672,
+      "with_truth": 6221
+    },
+    {
+      "by_method": {
+        "a": {
+          "correct": 0,
+          "proposed": 0,
+          "recall": null,
+          "wrong": 0
+        },
+        "b": {
+          "correct": 0,
+          "proposed": 0,
+          "recall": null,
+          "wrong": 0
+        },
+        "c": {
+          "correct": 0,
+          "proposed": 0,
+          "recall": null,
+          "wrong": 0
+        }
+      },
+      "case": "noise",
+      "dimension": "reference",
+      "transactions": 1600,
+      "unknowable": 0,
+      "with_truth": 0
+    },
+    {
+      "by_method": {
+        "a": {
+          "correct": 353,
+          "proposed": 530,
+          "recall": "0.4284",
+          "wrong": 177
+        },
+        "b": {
+          "correct": 397,
+          "proposed": 405,
+          "recall": "0.4818",
+          "wrong": 8
+        },
+        "c": {
+          "correct": 436,
+          "proposed": 438,
+          "recall": "0.5291",
+          "wrong": 2
+        }
+      },
+      "case": "typo",
+      "dimension": "reference",
+      "transactions": 824,
+      "unknowable": 75,
+      "with_truth": 824
+    }
+  ],
+  "ceiling": {
+    "ceiling": "0.9594",
+    "knowable": 19679,
+    "unknowable": {
+      "U1": 127,
+      "U2": 588,
+      "U3": 85,
+      "U4": 32
+    },
+    "with_truth": 20511
+  },
+  "command": [
+    "ledger",
+    "bench",
+    "run",
+    "--dataset",
+    "bench/datasets/scale-20k-seed-20261.json",
+    "--ruleset",
+    "examples/rulesets/default.toml",
+    "--out",
+    "bench/results/scale-20k-seed-20261.json",
+    "--methods",
+    "a,b,c",
+    "--sweep",
+    "0,1000,2000,3000,4000,6000,9000,12000"
+  ],
+  "confidence_percent": 95,
+  "dataset": {
+    "behaviours": {
+      "early_discount": 1350,
+      "exact": 10942,
+      "installment": 3963,
+      "lumped": 1966,
+      "noise": 1600,
+      "overpayment": 580,
+      "processor_fee": 834,
+      "short_pay": 570,
+      "wire_fee": 306
+    },
+    "config": {
+      "amount_max_minor": 2000000,
+      "amount_min_minor": 5000,
+      "behaviours": {
+        "early_discount": 70,
+        "exact": 520,
+        "installments": 70,
+        "lumped": 120,
+        "overpayment": 40,
+        "processor_fee": 70,
+        "short_pay": 50
+      },
+      "bills_per_vendor": 6,
+      "currency": "USD",
+      "customers": 3200,
+      "discount_days": 10,
+      "discount_rate_bps": 200,
+      "duplicate_item_permille": 20,
+      "installment_spacing_days": 30,
+      "installments_max": 4,
+      "invoices_per_customer": 6,
+      "lag_buckets": [
+        {
+          "max_days": 10,
+          "min_days": 0,
+          "weight": 600
+        },
+        {
+          "max_days": 40,
+          "min_days": 11,
+          "weight": 300
+        },
+        {
+          "max_days": 120,
+          "min_days": 41,
+          "weight": 100
+        }
+      ],
+      "limits": {
+        "discount_cap_minor": 500000,
+        "discount_cap_permille": 50,
+        "overpayment_cap_minor": 50000,
+        "overpayment_cap_permille": 100,
+        "processor_fee_cap_minor": 25000,
+        "processor_fee_cap_permille": 40,
+        "short_pay_cap_minor": 500,
+        "short_pay_cap_permille": 10,
+        "wire_fee_cap_minor": 5000
+      },
+      "lump_size_max": 6,
+      "lump_size_min": 2,
+      "missing_reference_permille": 300,
+      "name_variant_permille": 300,
+      "net_days": 30,
+      "noise_transactions": 1600,
+      "overpayment_max_permille": 50,
+      "period_days": 90,
+      "processor_fee_bps": 290,
+      "processor_fee_fixed_minor": 30,
+      "rent_amount_minor": 145000,
+      "rent_periods": 2,
+      "rent_roll_tenants": 0,
+      "round_amount_permille": 350,
+      "short_pay_max_minor": 500,
+      "start_date": "2026-01-05",
+      "structured_payer_permille": 0,
+      "truncated_name_permille": 150,
+      "typo_reference_permille": 60,
+      "unpaid_permille": 150,
+      "vendors": 960,
+      "wire_fee_minor": 2500
+    },
+    "counterparties": 4160,
+    "digest": "2dae93f92553af1b698fd47652e6825867a6ccbce0dc6cf8fc953cd8231d1e0c",
+    "duplicate_items": 536,
+    "fallbacks": {
+      "lumped": 361,
+      "overpayment": 30,
+      "processor_fee": 187,
+      "short_pay": 154
+    },
+    "generator_version": "1",
+    "items": 25496,
+    "label": "SYNTHETIC",
+    "noise": 1600,
+    "numpy_version": "2.5.5",
+    "seed": 20261,
+    "transactions": 22111,
+    "unpaid_items": 3218,
+    "with_truth": 20511
+  },
+  "engine_version": "0.1.0",
+  "generator_version": "1",
+  "label": "SYNTHETIC",
+  "methods": [
+    {
+      "abstained": 0,
+      "description": "greedy rules: exact reference, then exact amount and name, first come first served by date",
+      "exceptions_by_kind": {
+        "unmatched_transaction": 5035
+      },
+      "method": "a",
+      "metrics": {
+        "automation_ci": {
+          "high": "0.7778",
+          "low": "0.7667"
+        },
+        "automation_rate": "0.7723",
+        "evaluated": 22111,
+        "f1": "0.8036",
+        "false_negative": 5409,
+        "false_positive": 1974,
+        "precision": "0.8844",
+        "precision_ci": {
+          "high": "0.8891",
+          "low": "0.8795"
+        },
+        "proposed": 17076,
+        "recall": "0.7363",
+        "recall_ci": {
+          "high": "0.7423",
+          "low": "0.7302"
+        },
+        "true_positive": 15102,
+        "with_truth": 20511
+      },
+      "output_digest": null,
+      "run_stats": {},
+      "runtime_ms": 221,
+      "stage_timings_ms": {}
+    },
+    {
+      "abstained": 2670,
+      "description": "engine, optimal one-to-one assignment, no abstention",
+      "exceptions_by_kind": {
+        "ambiguous_match": 0,
+        "candidates_pruned": 2670,
+        "combinatorial_ambiguity": 0,
+        "contested_match": 0,
+        "duplicate_item_suspected": 536,
+        "duplicate_transaction_suspected": 0,
+        "low_confidence_match": 0,
+        "period_locked": 0,
+        "solver_budget_exhausted": 0,
+        "unmatched_transaction": 6515,
+        "unsupported_currency": 0
+      },
+      "method": "b",
+      "metrics": {
+        "automation_ci": {
+          "high": "0.5911",
+          "low": "0.5781"
+        },
+        "automation_rate": "0.5846",
+        "evaluated": 22111,
+        "f1": "0.7598",
+        "false_negative": 7809,
+        "false_positive": 224,
+        "precision": "0.9827",
+        "precision_ci": {
+          "high": "0.9848",
+          "low": "0.9803"
+        },
+        "proposed": 12926,
+        "recall": "0.6193",
+        "recall_ci": {
+          "high": "0.6259",
+          "low": "0.6126"
+        },
+        "true_positive": 12702,
+        "with_truth": 20511
+      },
+      "output_digest": "9b0ceb19f098d933446914f5bbe70fb031735e3e205a7d0cbd0ca4b65effe5ad",
+      "run_stats": {
+        "components": 3268,
+        "edges": 105476,
+        "edges_dropped_sparsify": 1139143,
+        "edges_dropped_top_k": 4503021,
+        "edges_dropped_top_k_in_envelope": 4503021,
+        "edges_dropped_window": 2410529,
+        "largest_component_items": 169,
+        "largest_component_transactions": 120,
+        "margin_lower_bounds": 0,
+        "overflowed_transactions": 0,
+        "oversized_components": 0,
+        "pairs_possible": 348071040,
+        "patterns": 12946,
+        "proposals": 12926,
+        "pruned_transactions": 2670,
+        "sparsify_rounds": 30
+      },
+      "runtime_ms": 39477,
+      "stage_timings_ms": {
+        "candidates": 25396,
+        "classify": 0,
+        "duplicates": 68,
+        "entities": 2803,
+        "explain": 471,
+        "normalize": 1132,
+        "patterns": 255,
+        "prepare": 387,
+        "scoring": 495,
+        "solve": 0,
+        "validate": 5776
+      }
+    },
+    {
+      "abstained": 4982,
+      "description": "engine, full pipeline: group and partial patterns, margins, abstention",
+      "exceptions_by_kind": {
+        "ambiguous_match": 1818,
+        "candidates_pruned": 2670,
+        "combinatorial_ambiguity": 31,
+        "contested_match": 463,
+        "duplicate_item_suspected": 536,
+        "duplicate_transaction_suspected": 0,
+        "low_confidence_match": 0,
+        "period_locked": 0,
+        "solver_budget_exhausted": 0,
+        "unmatched_transaction": 1464,
+        "unsupported_currency": 0
+      },
+      "method": "c",
+      "metrics": {
+        "automation_ci": {
+          "high": "0.7144",
+          "low": "0.7024"
+        },
+        "automation_rate": "0.7085",
+        "evaluated": 22111,
+        "f1": "0.8659",
+        "false_negative": 4848,
+        "false_positive": 2,
+        "precision": "0.9999",
+        "precision_ci": {
+          "high": "1",
+          "low": "0.9995"
+        },
+        "proposed": 15665,
+        "recall": "0.7636",
+        "recall_ci": {
+          "high": "0.7694",
+          "low": "0.7578"
+        },
+        "true_positive": 15663,
+        "with_truth": 20511
+      },
+      "output_digest": "5eba42dd77f25aceffb3babcc76acdd833cdb986e26a0244ffb25e522bba423b",
+      "run_stats": {
+        "components": 3268,
+        "edges": 105476,
+        "edges_dropped_sparsify": 1139143,
+        "edges_dropped_top_k": 4503021,
+        "edges_dropped_top_k_in_envelope": 4503021,
+        "edges_dropped_window": 2410529,
+        "largest_component_items": 169,
+        "largest_component_transactions": 120,
+        "margin_lower_bounds": 0,
+        "overflowed_transactions": 31,
+        "oversized_components": 0,
+        "pairs_possible": 348071040,
+        "patterns": 21201,
+        "proposals": 15665,
+        "pruned_transactions": 2670,
+        "sparsify_rounds": 30
+      },
+      "runtime_ms": 63231,
+      "stage_timings_ms": {
+        "candidates": 26118,
+        "classify": 1,
+        "duplicates": 71,
+        "entities": 2776,
+        "explain": 682,
+        "normalize": 1132,
+        "patterns": 19236,
+        "prepare": 336,
+        "scoring": 301,
+        "solve": 1648,
+        "validate": 6789
+      }
+    }
+  ],
+  "ruleset_id": "default@1.3.0#96220fdebfe9",
+  "scaling": [],
+  "scaling_seed": null,
+  "stage_overrides": [],
+  "sweep": [
+    {
+      "correct": 15663,
+      "coverage": "0.7085",
+      "coverage_ci": {
+        "high": "0.7144",
+        "low": "0.7024"
+      },
+      "f1": "0.8659",
+      "precision": "0.9999",
+      "propose_min_millibits": 0,
+      "proposed": 15665,
+      "recall": "0.7636",
+      "risk": "0.0001",
+      "risk_ci": {
+        "high": "0.0005",
+        "low": "0"
+      },
+      "ruleset_id": "default@1.3.0#326d29a7b976",
+      "wrong": 2
+    },
+    {
+      "correct": 15663,
+      "coverage": "0.7085",
+      "coverage_ci": {
+        "high": "0.7144",
+        "low": "0.7024"
+      },
+      "f1": "0.8659",
+      "precision": "0.9999",
+      "propose_min_millibits": 1000,
+      "proposed": 15665,
+      "recall": "0.7636",
+      "risk": "0.0001",
+      "risk_ci": {
+        "high": "0.0005",
+        "low": "0"
+      },
+      "ruleset_id": "default@1.3.0#0e3aabf69d35",
+      "wrong": 2
+    },
+    {
+      "correct": 15663,
+      "coverage": "0.7085",
+      "coverage_ci": {
+        "high": "0.7144",
+        "low": "0.7024"
+      },
+      "f1": "0.8659",
+      "precision": "0.9999",
+      "propose_min_millibits": 2000,
+      "proposed": 15665,
+      "recall": "0.7636",
+      "risk": "0.0001",
+      "risk_ci": {
+        "high": "0.0005",
+        "low": "0"
+      },
+      "ruleset_id": "default@1.3.0#46d49995901a",
+      "wrong": 2
+    },
+    {
+      "correct": 15663,
+      "coverage": "0.7085",
+      "coverage_ci": {
+        "high": "0.7144",
+        "low": "0.7024"
+      },
+      "f1": "0.8659",
+      "precision": "0.9999",
+      "propose_min_millibits": 3000,
+      "proposed": 15665,
+      "recall": "0.7636",
+      "risk": "0.0001",
+      "risk_ci": {
+        "high": "0.0005",
+        "low": "0"
+      },
+      "ruleset_id": "default@1.3.0#96220fdebfe9",
+      "wrong": 2
+    },
+    {
+      "correct": 15557,
+      "coverage": "0.7037",
+      "coverage_ci": {
+        "high": "0.7097",
+        "low": "0.6976"
+      },
+      "f1": "0.8626",
+      "precision": "0.9999",
+      "propose_min_millibits": 4000,
+      "proposed": 15559,
+      "recall": "0.7585",
+      "risk": "0.0001",
+      "risk_ci": {
+        "high": "0.0005",
+        "low": "0"
+      },
+      "ruleset_id": "default@1.3.0#a823c27eb4fe",
+      "wrong": 2
+    },
+    {
+      "correct": 14967,
+      "coverage": "0.6769",
+      "coverage_ci": {
+        "high": "0.6831",
+        "low": "0.6708"
+      },
+      "f1": "0.8437",
+      "precision": "0.9999",
+      "propose_min_millibits": 6000,
+      "proposed": 14968,
+      "recall": "0.7297",
+      "risk": "0.0001",
+      "risk_ci": {
+        "high": "0.0004",
+        "low": "0"
+      },
+      "ruleset_id": "default@1.3.0#fd4ea462bd2c",
+      "wrong": 1
+    },
+    {
+      "correct": 12977,
+      "coverage": "0.5869",
+      "coverage_ci": {
+        "high": "0.5934",
+        "low": "0.5804"
+      },
+      "f1": "0.775",
+      "precision": "0.9999",
+      "propose_min_millibits": 9000,
+      "proposed": 12978,
+      "recall": "0.6327",
+      "risk": "0.0001",
+      "risk_ci": {
+        "high": "0.0004",
+        "low": "0"
+      },
+      "ruleset_id": "default@1.3.0#250797a6c77a",
+      "wrong": 1
+    },
+    {
+      "correct": 9264,
+      "coverage": "0.419",
+      "coverage_ci": {
+        "high": "0.4255",
+        "low": "0.4125"
+      },
+      "f1": "0.6223",
+      "precision": "1",
+      "propose_min_millibits": 12000,
+      "proposed": 9264,
+      "recall": "0.4517",
+      "risk": "0",
+      "risk_ci": {
+        "high": "0.0004",
+        "low": "0"
+      },
+      "ruleset_id": "default@1.3.0#c14ac5dcc69d",
+      "wrong": 0
+    }
+  ]
+}

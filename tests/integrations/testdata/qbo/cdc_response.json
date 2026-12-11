@@ -1,0 +1,27 @@
+{
+  "CDCResponse": [
+    {
+      "QueryResponse": [
+        {
+          "Invoice": [
+            {"domain": "QBO", "sparse": false, "Id": "130", "SyncToken": "4", "DocNumber": "INV-1042", "TxnDate": "2026-01-15", "DueDate": "2026-02-14", "CustomerRef": {"value": "58", "name": "Acme Property Holdings"}, "CurrencyRef": {"value": "USD"}, "TotalAmt": 1250.10, "Balance": 0, "MetaData": {"CreateTime": "2026-01-15T13:40:10-08:00", "LastUpdatedTime": "2026-03-01T09:00:00-08:00"}},
+            {"domain": "QBO", "sparse": false, "Id": "131", "SyncToken": "0", "DocNumber": "INV-1043", "TxnDate": "2026-02-27", "DueDate": "2026-03-29", "CustomerRef": {"value": "58", "name": "Acme Property Holdings"}, "TotalAmt": 980.00, "Balance": 980.00, "SalesTermRef": {"value": "3"}, "MetaData": {"CreateTime": "2026-02-27T08:00:00-08:00", "LastUpdatedTime": "2026-02-27T08:00:00-08:00"}},
+            {"domain": "QBO", "status": "Deleted", "Id": "129", "MetaData": {"LastUpdatedTime": "2026-02-28T12:55:50-08:00"}}
+          ],
+          "startPosition": 1,
+          "maxResults": 3,
+          "totalCount": 3
+        },
+        {
+          "Customer": [
+            {"domain": "QBO", "sparse": false, "Id": "58", "SyncToken": "1", "DisplayName": "Acme Property Holdings", "Active": true, "MetaData": {"CreateTime": "2025-11-04T10:12:02-08:00", "LastUpdatedTime": "2026-02-27T08:00:00-08:00"}}
+          ],
+          "startPosition": 1,
+          "maxResults": 1,
+          "totalCount": 1
+        }
+      ]
+    }
+  ],
+  "time": "2026-03-02T04:00:01.250-08:00"
+}

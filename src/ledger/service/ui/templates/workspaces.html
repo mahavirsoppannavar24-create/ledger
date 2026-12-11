@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Workspaces{% endblock %}
+{% block content %}
+<h1>Workspaces</h1>
+<p class="lede">Each workspace holds its own bank accounts, open items, runs and audit trail.</p>
+{% if workspaces %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Name</th><th scope="col">Created</th><th scope="col">Workspace id</th></tr></thead>
+  <tbody>
+  {% for w in workspaces %}
+    <tr><td><a href="{{ prefix }}/w/{{ w.workspace_id }}/proposals">{{ w.name }}</a></td><td>{{ w.created_at | timestamp }}</td><td class="id">{{ w.workspace_id }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p>No workspace exists yet.{% if "manage_workspaces" not in can %} An administrator creates the first one.{% endif %}</p>
+{% endif %}
+{% if "manage_workspaces" in can %}
+<form class="panel" method="post" action="{{ prefix }}/workspaces">
+  <h2>Create a workspace</h2>
+  <div class="fields">
+    <div><label for="name">Name</label><input id="name" name="name" type="text" required maxlength="200" class="wide"></div>
+    <button type="submit">Create workspace</button>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Ledger{% endblock %} - Ledger review</title>
+<link rel="stylesheet" href="{{ prefix }}/static/ledger.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="bar">
+  <div class="bar-inner">
+    <a class="brand" href="{{ prefix }}/">Ledger</a>
+    {% if ws %}
+    <nav aria-label="Workspace">
+      <ul class="nav">
+        {% set items = [
+          ("proposals", "Proposals", "/proposals"),
+          ("exceptions", "Exceptions", "/exceptions"),
+          ("runs", "Runs", "/runs"),
+          ("manual", "Manual match", "/manual-match"),
+          ("imports", "Imports", "/imports"),
+          ("exports", "Exports", "/exports"),
+          ("connections", "Connections", "/connections"),
+          ("audit", "Audit", "/audit"),
+        ] %}
+        {% for key, text, path in items %}
+        <li><a href="{{ prefix }}/w/{{ ws }}{{ path }}"{% if nav is defined and nav == key %} aria-current="page"{% endif %}>{{ text }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+    {% endif %}
+    {% if actor %}
+    <p class="who">Signed in as {{ actor.display_name or actor.subject }}{% if actor.roles %} ({{ actor.roles | map(attribute="value") | sort | join(", ") }}){% endif %}</p>
+    {% endif %}
+  </div>
+</header>
+<main id="content">
+{% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

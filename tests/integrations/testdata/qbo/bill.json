@@ -1,0 +1,21 @@
+{
+  "SyncToken": "2",
+  "domain": "QBO",
+  "APAccountRef": {"name": "Accounts Payable (A/P)", "value": "33"},
+  "VendorRef": {"name": "Fabrikam Roofing", "value": "46"},
+  "TxnDate": "2026-02-10",
+  "TotalAmt": 2400.00,
+  "CurrencyRef": {"name": "United States Dollar", "value": "USD"},
+  "LinkedTxn": [],
+  "SalesTermRef": {"value": "3"},
+  "DueDate": "2026-03-12",
+  "sparse": false,
+  "Line": [
+    {"Description": "Roof repair, unit 4B", "DetailType": "AccountBasedExpenseLineDetail", "Amount": 2400.00, "Id": "1", "AccountBasedExpenseLineDetail": {"TaxCodeRef": {"value": "NON"}, "AccountRef": {"name": "Repairs and Maintenance", "value": "75"}, "BillableStatus": "NotBillable"}}
+  ],
+  "Balance": 2400.00,
+  "Id": "25",
+  "DocNumber": "FR-5531",
+  "PrivateNote": "Unit 4B roof",
+  "MetaData": {"CreateTime": "2026-02-10T15:37:25-08:00", "LastUpdatedTime": "2026-02-10T15:37:25-08:00"}
+}

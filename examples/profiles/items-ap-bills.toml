@@ -1,0 +1,23 @@
+# Accounts-payable open items: bills and vendor credits distinguished by a type column.
+# Credit rows may be exported as negative amounts; they are read as positive magnitudes.
+name = "generic-ap-bills"
+direction = "payable"
+kind = "bill"
+kind_column = "Type"
+id_column = "Bill ID"
+doc_number_column = "Ref"
+counterparty_id_column = "Vendor ID"
+counterparty_name_column = "Vendor"
+issue_date_column = "Bill Date"
+due_date_column = "Due Date"
+date_format = "%d.%m.%Y"
+total_column = "Amount"
+open_amount_column = "Open"
+currency_column = "Currency"
+
+[dialect]
+delimiter = ";"
+
+[numbers]
+decimal_separator = ","
+group_separator = "."

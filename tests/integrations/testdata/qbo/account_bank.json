@@ -1,0 +1,17 @@
+{
+  "Name": "Operating Checking",
+  "SubAccount": false,
+  "FullyQualifiedName": "Operating Checking",
+  "Active": true,
+  "Classification": "Asset",
+  "AccountType": "Bank",
+  "AccountSubType": "Checking",
+  "CurrentBalance": 21503.12,
+  "CurrentBalanceWithSubAccounts": 21503.12,
+  "CurrencyRef": {"value": "USD", "name": "United States Dollar"},
+  "domain": "QBO",
+  "sparse": false,
+  "Id": "35",
+  "SyncToken": "0",
+  "MetaData": {"CreateTime": "2024-01-04T09:15:00-08:00", "LastUpdatedTime": "2024-01-04T09:15:00-08:00"}
+}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import state %}
+{% block title %}Export {{ record.export_id | short }}{% endblock %}
+{% block content %}
+<h1>Export {{ record.export_id | short }}</h1>
+<p class="lede">{{ record.kind.value | label }} export of {{ record.items | length }} matches, created by {{ record.created_by }} at {{ record.created_at | timestamp }}.</p>
+{% if record.kind.value == "file" %}
+<p><a href="{{ prefix }}/w/{{ ws }}/exports/{{ record.export_id }}/package.csv">Download CSV</a> or <a href="{{ prefix }}/w/{{ ws }}/exports/{{ record.export_id }}/package.json">download JSON</a>. The package is rebuilt from the stored records and is identical on every download.</p>
+{% endif %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Match</th><th scope="col" class="num">Amount</th><th scope="col">Export status</th><th scope="col">Match state</th><th scope="col">Posting</th></tr></thead>
+  <tbody>
+  {% for item in record.items %}
+    {% set rec = proposals[item.proposal_uuid] %}
+    <tr>
+      <td><a href="{{ prefix }}/w/{{ ws }}/proposals/{{ rec.proposal_uuid }}">{{ rec.proposal.explanation.headline }}</a></td>
+      <td class="num">{{ rec.proposal.txn_amount | signed_money }}</td>
+      <td>{{ state(item.status.value) }}{% if item.error %} {{ item.error }}{% endif %}</td>
+      <td>{{ state(rec.state.value) }}</td>
+      <td>
+        {% if rec.state.value in ("exported", "approved") and "mark_posted" in can %}
+        <form method="post" action="{{ prefix }}/w/{{ ws }}/proposals/{{ rec.proposal_uuid }}/mark-posted">
+          <input type="hidden" name="note" value="Imported from export {{ record.export_id }}">
+          <button type="submit" class="secondary">Mark posted</button>
+        </form>
+        {% elif rec.state.value == "posted" %}Posted{% else %}-{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

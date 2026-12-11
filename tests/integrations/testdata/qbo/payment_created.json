@@ -1,0 +1,19 @@
+{
+  "Payment": {
+    "SyncToken": "0",
+    "domain": "QBO",
+    "DepositToAccountRef": {"value": "35"},
+    "UnappliedAmt": 0,
+    "TxnDate": "2026-02-27",
+    "TotalAmt": 1250.10,
+    "ProcessPayment": false,
+    "sparse": false,
+    "Line": [
+      {"Amount": 1250.10, "LinkedTxn": [{"TxnId": "130", "TxnType": "Invoice"}]}
+    ],
+    "CustomerRef": {"name": "Acme Property Holdings", "value": "58"},
+    "Id": "190",
+    "MetaData": {"CreateTime": "2026-03-02T04:01:03-08:00", "LastUpdatedTime": "2026-03-02T04:01:03-08:00"}
+  },
+  "time": "2026-03-02T04:01:03.668-08:00"
+}

@@ -1,0 +1,4 @@
+Invoice ID,Number,Customer ID,Customer,Issued,Due,Total,Balance,Terms,PO,Currency,Note
+I-1,INV-1001,C-9,Acme Supply Co,2026-02-01,2026-03-03,1250.00,1250.00,30,PO-77,USD,March order
+I-2,INV-1002,C-9,Acme Supply Company,2026-02-10,2026-03-12,400.00,150.00,30,,USD,
+I-3,INV-1003,C-4,Beta Industries,2026-02-11,,99.99,0.00,,,USD,paid

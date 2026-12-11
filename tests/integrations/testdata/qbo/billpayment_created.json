@@ -1,0 +1,19 @@
+{
+  "BillPayment": {
+    "SyncToken": "0",
+    "domain": "QBO",
+    "VendorRef": {"name": "Fabrikam Roofing", "value": "46"},
+    "TxnDate": "2026-03-01",
+    "TotalAmt": 2400.00,
+    "PayType": "Check",
+    "PrivateNote": "ledger proposal prop_0123",
+    "sparse": false,
+    "Line": [
+      {"Amount": 2400.00, "LinkedTxn": [{"TxnId": "25", "TxnType": "Bill"}]}
+    ],
+    "Id": "236",
+    "CheckPayment": {"PrintStatus": "NotSet", "BankAccountRef": {"name": "Operating Checking", "value": "35"}},
+    "MetaData": {"CreateTime": "2026-03-02T04:01:03-08:00", "LastUpdatedTime": "2026-03-02T04:01:03-08:00"}
+  },
+  "time": "2026-03-02T04:01:03.668-08:00"
+}

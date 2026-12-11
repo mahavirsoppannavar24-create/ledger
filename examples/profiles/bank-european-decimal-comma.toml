@@ -1,0 +1,20 @@
+# Semicolon-separated export, day.month.year dates, decimal comma with dot grouping,
+# Windows-1252 text, running balance.
+name = "generic-european"
+date_column = "Buchungstag"
+date_format = "%d.%m.%Y"
+description_columns = ["Verwendungszweck"]
+currency = "EUR"
+balance_column = "Saldo"
+
+[dialect]
+delimiter = ";"
+encoding = "cp1252"
+
+[numbers]
+decimal_separator = ","
+group_separator = "."
+
+[amounts]
+convention = "signed"
+amount = "Betrag"

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_macros.html" import state %}
+{% set r = view.run %}
+{% block title %}Run {{ r.run_id | short }}{% endblock %}
+{% block content %}
+<h1>Run {{ r.run_id | short }} {{ state(r.status.value) }}</h1>
+<dl class="facts">
+  <dt>Run id</dt><dd class="id">{{ r.run_id }}</dd>
+  <dt>Rule set</dt><dd class="id">{{ r.ruleset_id }}</dd>
+  <dt>As of</dt><dd>{{ r.scope.as_of.isoformat() }}</dd>
+  <dt>Booked</dt><dd>{{ r.scope.booked_from.isoformat() if r.scope.booked_from else "any date" }} to {{ r.scope.booked_to.isoformat() if r.scope.booked_to else "any date" }}</dd>
+  <dt>Accounts</dt><dd>{% if r.scope.account_ids %}{% for a in r.scope.account_ids %}<span class="id">{{ a }}</span>{% if not loop.last %}, {% endif %}{% endfor %}{% else %}All accounts{% endif %}</dd>
+  <dt>Mode</dt><dd>{{ r.mode | label }}</dd>
+  <dt>Requested</dt><dd>{{ r.created_at | timestamp }} by {{ r.requested_by }}</dd>
+  <dt>Finished</dt><dd>{{ r.finished_at | timestamp }}</dd>
+  <dt>Engine</dt><dd>{{ r.engine_version or "-" }} (algorithm {{ r.algorithm_version or "-" }})</dd>
+  <dt>Input digest</dt><dd class="id">{{ r.input_digest or "-" }}</dd>
+  <dt>Output digest</dt><dd class="id">{{ r.output_digest or "-" }}</dd>
+  {% if r.error %}<dt>Error</dt><dd>{{ r.error }}</dd>{% endif %}
+</dl>
+
+{% if rederived %}
+{% set rep = rederived.report %}
+<section class="{{ 'notice' if rep.reproduced else 'problem' }}" role="status">
+  <p><strong>{{ "The stored result was reproduced exactly." if rep.reproduced else "The stored result was not reproduced." }}</strong></p>
+  <p>Output digest stored <span class="id">{{ rep.output_digest_expected }}</span>, recomputed <span class="id">{{ rep.output_digest_actual }}</span>.</p>
+  {% for n in rep.notes %}<p>{{ n }}</p>{% endfor %}
+  {% if not rep.diff.equal %}<p>{{ rep.diff.proposals_added | length }} proposals added, {{ rep.diff.proposals_removed | length }} removed, {{ rep.diff.proposals_changed | length }} changed.</p>{% endif %}
+</section>
+{% endif %}
+{% if r.status.value == "succeeded" and "rederive" in can %}
+<form method="post" action="{{ prefix }}/w/{{ ws }}/runs/{{ r.run_id }}/rederive">
+  <button type="submit" class="secondary">Re-derive from the stored input</button>
+</form>
+{% endif %}
+
+<h2>Proposals</h2>
+{% if view.proposals %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Explanation</th><th scope="col" class="num">Amount</th><th scope="col">Pattern</th><th scope="col" class="num">Score (bits)</th><th scope="col">State</th></tr></thead>
+  <tbody>
+  {% for rec in view.proposals %}
+    <tr><td><a href="{{ prefix }}/w/{{ ws }}/proposals/{{ rec.proposal_uuid }}">{{ rec.proposal.explanation.headline }}</a></td><td class="num">{{ rec.proposal.txn_amount | signed_money }}</td><td>{{ rec.proposal.kind.value | label }}</td><td class="num">{{ rec.proposal.score_millibits | bits }}</td><td>{{ state(rec.state.value) }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}<p>This run produced no proposals.</p>{% endif %}
+
+<h2>Exceptions</h2>
+{% if view.exceptions %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Kind</th><th scope="col">Explanation</th><th scope="col">State</th></tr></thead>
+  <tbody>
+  {% for ex in view.exceptions %}
+    <tr><td>{{ ex.case.kind.value | label }}</td><td><a href="{{ prefix }}/w/{{ ws }}/exceptions/{{ ex.exception_uuid }}">{{ ex.case.explanation.headline }}</a></td><td>{{ state(ex.state.value) }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}<p>This run raised no exceptions.</p>{% endif %}
+
+{% if stats %}
+<h2>Engine statistics</h2>
+<pre>{{ stats_json }}</pre>
+{% endif %}
+{% endblock %}

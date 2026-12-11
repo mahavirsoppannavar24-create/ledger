@@ -1,0 +1,21 @@
+# Accounts-receivable open items: one row per invoice, balance column for part-paid invoices.
+name = "generic-ar-invoices"
+direction = "receivable"
+kind = "invoice"
+id_column = "Invoice ID"
+doc_number_column = "Number"
+counterparty_id_column = "Customer ID"
+counterparty_name_column = "Customer"
+issue_date_column = "Issued"
+due_date_column = "Due"
+date_format = "%Y-%m-%d"
+total_column = "Total"
+open_amount_column = "Balance"
+currency_column = "Currency"
+memo_columns = ["Note"]
+reference_columns = ["PO"]
+terms_net_days_column = "Terms"
+
+[numbers]
+decimal_separator = "."
+group_separator = ","

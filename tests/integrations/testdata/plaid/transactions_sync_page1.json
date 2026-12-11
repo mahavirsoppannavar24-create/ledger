@@ -1,0 +1,82 @@
+{
+  "accounts": [
+    {
+      "account_id": "BxBXxLj1m4HMXBm9WZZmCWVbPjX16EHwv99vp",
+      "balances": {"available": 110.94, "current": 110.94, "iso_currency_code": "USD", "limit": null, "unofficial_currency_code": null},
+      "mask": "0000",
+      "name": "Plaid Checking",
+      "official_name": "Plaid Gold Standard 0% Interest Checking",
+      "subtype": "checking",
+      "type": "depository"
+    }
+  ],
+  "added": [
+    {
+      "account_id": "BxBXxLj1m4HMXBm9WZZmCWVbPjX16EHwv99vp",
+      "account_owner": null,
+      "amount": -1250.10,
+      "iso_currency_code": "USD",
+      "unofficial_currency_code": null,
+      "authorized_date": "2026-02-26",
+      "authorized_datetime": null,
+      "check_number": null,
+      "counterparties": [
+        {"name": "Acme Property Holdings", "type": "merchant", "entity_id": null, "confidence_level": "HIGH", "logo_url": null, "website": null}
+      ],
+      "date": "2026-02-27",
+      "datetime": null,
+      "logo_url": null,
+      "merchant_name": null,
+      "name": "ACH DEPOSIT ACME PROPERTY",
+      "original_description": "ORIG CO NAME:ACME PROPERTY HOLD ENTRY DESCR:PAYMENT REF:INV-1042",
+      "payment_channel": "other",
+      "payment_meta": {
+        "by_order_of": null,
+        "payee": "Northwind Rentals LLC",
+        "payer": "Acme Property Holdings",
+        "payment_method": "ACH",
+        "payment_processor": null,
+        "ppd_id": null,
+        "reason": null,
+        "reference_number": "INV-1042"
+      },
+      "pending": false,
+      "pending_transaction_id": null,
+      "transaction_code": null,
+      "transaction_id": "lPNjeW1nR6CDn5okmGQ6hEpMo4lLNoSrzqDje",
+      "transaction_type": "special",
+      "website": null
+    },
+    {
+      "account_id": "BxBXxLj1m4HMXBm9WZZmCWVbPjX16EHwv99vp",
+      "account_owner": null,
+      "amount": 89.40,
+      "iso_currency_code": "USD",
+      "unofficial_currency_code": null,
+      "authorized_date": "2026-02-28",
+      "authorized_datetime": null,
+      "check_number": null,
+      "counterparties": [],
+      "date": "2026-02-28",
+      "datetime": null,
+      "logo_url": null,
+      "merchant_name": "City Hardware",
+      "name": "CITY HARDWARE #0042",
+      "original_description": "POS DEBIT CITY HARDWARE #0042",
+      "payment_channel": "in store",
+      "payment_meta": {"by_order_of": null, "payee": null, "payer": null, "payment_method": null, "payment_processor": null, "ppd_id": null, "reason": null, "reference_number": null},
+      "pending": true,
+      "pending_transaction_id": null,
+      "transaction_code": null,
+      "transaction_id": "pending-hw-0042",
+      "transaction_type": "place",
+      "website": null
+    }
+  ],
+  "modified": [],
+  "removed": [],
+  "next_cursor": "tVUUL15lYQN5rBnfDIc1I8xudpGdIlw9nsgeXWvhOfkECvUeR663i3Dt1uf/94S8ASkitgLcIiOSqNwzzp+bh89kirazha5vuZHBb2ZA5NtCDkkV",
+  "has_more": true,
+  "transactions_update_status": "HISTORICAL_UPDATE_COMPLETE",
+  "request_id": "45QSn"
+}

@@ -1,0 +1,5 @@
+Date,Description,Memo,Amount,Balance,Ref
+03/02/2026,"ACME SUPPLY CO, INV-1001",payment,"1,250.00","6,250.00",R1
+03/03/2026,CHECK 1042,,-300.50,"5,949.50",
+03/03/2026,COFFEE,,-4.25,"5,945.25",
+03/03/2026,COFFEE,,-4.25,"5,941.00",

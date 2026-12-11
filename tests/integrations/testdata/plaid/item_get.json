@@ -1,0 +1,14 @@
+{
+  "item": {
+    "item_id": "M5eVJqLnv3tbzdngLDp9FL5OlDNxlNhlE55op",
+    "institution_id": "ins_109508",
+    "webhook": "https://ledger.example.com/webhooks/plaid",
+    "error": null,
+    "available_products": ["balance"],
+    "billed_products": ["transactions"],
+    "consent_expiration_time": null,
+    "update_type": "background"
+  },
+  "status": {"transactions": {"last_successful_update": "2026-03-02T11:00:00Z", "last_failed_update": null}},
+  "request_id": "m8MDnv9okwxFNBV"
+}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import state, pager %}
+{% block title %}Proposals{% endblock %}
+{% block content %}
+<h1>Proposal queue</h1>
+<p class="lede">Matches the engine proposed, and manual matches, waiting for a decision. Approving applies the allocations; nothing is paid or posted from here.</p>
+<form class="panel" method="get" action="{{ prefix }}/w/{{ ws }}/proposals">
+  <h2>Filter</h2>
+  <div class="fields">
+    <div><label for="state">States</label>
+      <select id="state" name="state" multiple>
+        {% for s in all_states %}<option value="{{ s }}"{% if s in chosen_states %} selected{% endif %}>{{ s | label }}</option>{% endfor %}
+      </select></div>
+    {% if accounts %}
+    <div><label for="account_id">Account</label>
+      <select id="account_id" name="account_id">
+        <option value="">All accounts</option>
+        {% for a in accounts %}<option value="{{ a.account_id }}"{% if a.account_id == account_id %} selected{% endif %}>{{ a.display_name }}</option>{% endfor %}
+      </select></div>
+    {% endif %}
+    <div><label for="run_id">Run id</label><input id="run_id" name="run_id" type="text" value="{{ run_id }}"></div>
+    <div><label for="min_score_bits">Minimum score <span class="hint">bits</span></label><input id="min_score_bits" name="min_score_bits" type="text" inputmode="decimal" value="{{ min_score_bits }}" class="amount"></div>
+    <button type="submit" class="secondary">Apply filter</button>
+  </div>
+</form>
+{% if proposals %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Explanation</th><th scope="col" class="num">Amount</th><th scope="col">Pattern</th><th scope="col" class="num">Score (bits)</th><th scope="col" class="num">Margin (bits)</th><th scope="col">Approvals</th><th scope="col">State</th></tr></thead>
+  <tbody>
+  {% for rec in proposals %}
+    {% set p = rec.proposal %}
+    <tr>
+      <td><a href="{{ prefix }}/w/{{ ws }}/proposals/{{ rec.proposal_uuid }}">{{ p.explanation.headline }}</a>{% if rec.manual %} <span class="muted">(manual)</span>{% endif %}</td>
+      <td class="num">{{ p.txn_amount | signed_money }}</td>
+      <td>{{ p.kind.value | label }}</td>
+      <td class="num">{{ p.score_millibits | bits }}</td>
+      <td class="num">{{ p.margin_millibits | bits }}</td>
+      <td>{{ rec.decisions | selectattr("kind.value", "equalto", "approve") | list | length }} of {{ needed(rec) }}</td>
+      <td>{{ state(rec.state.value) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% set q = "state=" ~ (chosen_states | join("&state=")) ~ "&run_id=" ~ (run_id | urlencode) ~ "&account_id=" ~ (account_id | urlencode) ~ "&min_score_bits=" ~ (min_score_bits | urlencode) ~ "&" %}
+{{ pager(prefix ~ "/w/" ~ ws ~ "/proposals?" ~ q, offset, page_size, proposals | length) }}
+{% else %}
+<p>No proposal matches this filter.</p>
+{% endif %}
+{% endblock %}

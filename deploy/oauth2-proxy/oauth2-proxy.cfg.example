@@ -1,0 +1,63 @@
+# oauth2-proxy in front of the ledger service (review interface and API).
+#
+# NOT EXECUTED: an example for oauth2-proxy v7 that has not been run as part of this
+# repository's checks. Copy it to deploy/oauth2-proxy/oauth2-proxy.cfg, fill in the provider
+# values, and keep secrets out of the file: client_secret and cookie_secret are read from the
+# environment (OAUTH2_PROXY_CLIENT_SECRET, OAUTH2_PROXY_COOKIE_SECRET in .env).
+#
+# The proxy signs users in against the organisation's OpenID provider (the same issuer and
+# audience as LEDGER_OIDC_ISSUER / LEDGER_OIDC_AUDIENCE) and forwards the user's token in the
+# Authorization header. The ledger verifies that token itself on every request; the proxy is
+# not trusted for identity beyond passing the token through.
+
+http_address = "0.0.0.0:18480"
+reverse_proxy = true
+upstreams = ["http://api:18400/"]
+
+provider = "oidc"
+oidc_issuer_url = "https://id.example.com/realms/finance"
+client_id = "ledger"
+# client_secret: OAUTH2_PROXY_CLIENT_SECRET
+redirect_url = "https://ledger.example.com/oauth2/callback"
+scope = "openid profile email"
+code_challenge_method = "S256"
+email_domains = ["*"]
+
+# Forward the ID token as "Authorization: Bearer <token>" to the ledger.
+pass_authorization_header = true
+pass_access_token = false
+set_authorization_header = false
+skip_jwt_bearer_tokens = true
+extra_jwt_issuers = []
+
+# Session cookie of the proxy (never readable by scripts, same-site, secure).
+# cookie_secret: OAUTH2_PROXY_COOKIE_SECRET (32 random bytes, base64)
+cookie_name = "_ledger_proxy"
+cookie_secure = true
+cookie_httponly = true
+cookie_samesite = "lax"
+cookie_expire = "8h"
+cookie_refresh = "5m"
+
+# Routes the proxy forwards without a session. Each entry is restricted to one method and
+# anchored at both ends; oauth2-proxy matches it against the decoded path without the query
+# string and refuses the exemption for ambiguous paths (dot segments, repeated slashes,
+# semicolons).
+#
+#   GET  /api/v1/healthz          liveness probe; returns no data.
+#   POST /api/v1/webhooks/plaid   Plaid and Intuit call these from their own servers and
+#   POST /api/v1/webhooks/qbo     cannot hold a session. The ledger authenticates every request
+#                                 itself before acting on it: the Plaid-Verification JWT (ES256
+#                                 over the body's SHA-256) or the intuit-signature HMAC-SHA256
+#                                 (LEDGER_QBO_WEBHOOK_VERIFIER_TOKEN). Unsigned or mis-signed
+#                                 requests get 401 from the ledger, not from the proxy.
+#
+# LEDGER_PLAID_WEBHOOK_URL and the webhook endpoint registered with Intuit point at this proxy's
+# public origin, which is the only public entry point (docker-compose.yml binds the api to host
+# loopback). Without these two entries the proxy answers provider webhooks with a sign-in
+# redirect, and feed updates, ITEM_LOGIN_REQUIRED and revocations never reach the ledger. Do not
+# widen them: every other route needs a signed-in user.
+skip_auth_routes = [
+  "GET=^/api/v1/healthz$",
+  "POST=^/api/v1/webhooks/(plaid|qbo)$",
+]

@@ -1,0 +1,19 @@
+{
+  "Taxable": false,
+  "Job": false,
+  "BillWithParent": false,
+  "Balance": 1250.10,
+  "BalanceWithJobs": 1250.10,
+  "CurrencyRef": {"value": "USD", "name": "United States Dollar"},
+  "PreferredDeliveryMethod": "Print",
+  "domain": "QBO",
+  "sparse": false,
+  "Id": "58",
+  "SyncToken": "0",
+  "MetaData": {"CreateTime": "2025-11-04T10:12:02-08:00", "LastUpdatedTime": "2025-11-04T10:12:02-08:00"},
+  "FullyQualifiedName": "Acme Property Holdings",
+  "CompanyName": "Acme Property Holdings LLC",
+  "DisplayName": "Acme Property Holdings",
+  "PrintOnCheckName": "Acme Property Holdings LLC",
+  "Active": true
+}

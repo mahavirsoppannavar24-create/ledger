@@ -1,0 +1,4 @@
+Bill ID;Type;Ref;Vendor ID;Vendor;Bill Date;Due Date;Amount;Open;Currency
+B-201;bill;B-7781;V-01;Ironwood Electric;05.02.2026;07.03.2026;"3.250,00";"3.250,00";USD
+B-202;bill;B-5520;V-02;Slate Paving Co;10.02.2026;12.03.2026;"880,00";"880,00";USD
+B-203;bill;B-5531;V-02;Slate Paving Co;24.02.2026;26.03.2026;"1.120,00";"1.120,00";USD

@@ -1,0 +1,15 @@
+Invoice ID,Number,Customer ID,Customer,Issued,Due,Total,Balance,Terms,PO,Currency,Note
+I-101,INV-1001,C-01,Harbor Ridge Builders LLC,2026-02-02,2026-03-04,"1,200.00","1,200.00",30,,USD,Framing materials
+I-102,INV-1002,C-01,Harbor Ridge Builders LLC,2026-02-09,2026-03-11,845.50,845.50,30,,USD,Fasteners
+I-103,INV-1003,C-01,Harbor Ridge Builders LLC,2026-02-16,2026-03-18,310.25,310.25,30,,USD,Delivery
+I-104,INV-1004,C-02,Cedar Field Logistics,2026-02-20,2026-03-22,"4,800.00","4,800.00",30,PO-7781,USD,Warehouse racking
+I-105,INV-1005,C-03,Maple Valley Properties,2026-01-15,2026-02-14,"6,000.00","6,000.00",30,,USD,Installment plan 3 x 2000
+I-106,INV-1006,C-04,Summit Studio,2026-02-24,2026-03-26,"1,000.00","1,000.00",30,,USD,Card payment
+I-107,INV-1007,C-05,Oak Willow Foods,2026-02-18,2026-03-20,"2,500.00","2,500.00",30,,USD,
+I-108,INV-1008,C-06,Granite Bay Partners,2026-02-25,2026-03-27,640.00,640.00,30,,USD,
+I-109,INV-1008,C-06,Granite Bay Partners,2026-02-26,2026-03-28,640.00,640.00,30,,USD,Entered twice
+I-110,INV-1010,C-07,Northgate Supply Co,2026-02-27,2026-03-29,"12,400.00","12,400.00",30,,USD,Equipment
+I-111,INV-1011,C-02,Cedar Field Logistics,2026-03-02,2026-04-01,"2,150.00","2,150.00",30,,USD,
+R-201,RENT-0201,C-08,Birch Hollow Studio LLC,2026-02-01,2026-02-05,"1,450.00","1,450.00",5,UNIT 4B,USD,February rent
+R-301,RENT-0301,C-08,Birch Hollow Studio LLC,2026-03-01,2026-03-05,"1,450.00","1,450.00",5,UNIT 4B,USD,March rent
+R-302,RENT-0302,C-09,Cobalt Ridge Bakery,2026-03-01,2026-03-05,"1,450.00","1,450.00",5,UNIT 7C,USD,March rent
