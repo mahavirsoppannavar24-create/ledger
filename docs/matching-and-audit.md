@@ -1,24 +1,24 @@
 # Matching model, guarantees and audit
 
-This document states precisely what Ledger guarantees about its proposals, its review workflow
-and its audit log, how each guarantee is enforced, and where the guarantees stop. Component
-descriptions are in [architecture.md](architecture.md). Evidence that the checks run and pass
-is recorded in [verification.md](verification.md).
+Ledger makes guarantees about its proposals, its review workflow and its audit log. This page
+states each one, how it is enforced, and where it stops. Component descriptions are in
+[architecture.md](architecture.md). Evidence that the checks run and pass is recorded in
+[verification.md](verification.md).
 
-Three kinds of enforcement are distinguished below:
+Enforcement comes in three kinds:
 
-- **engine**: established by the matching algorithm and re-checked for every proposal by the
+- *engine*: established by the matching algorithm and re-checked for every proposal by the
   independent validator before a run can produce output;
-- **database**: enforced by PostgreSQL constraints and triggers, so an application bug cannot
+- *database*: enforced by PostgreSQL constraints and triggers, so an application bug cannot
   violate it;
-- **process**: enforced by the application's use cases under row locks.
+- *process*: enforced by the application's use cases under row locks.
 
 ## 1. Money
 
 - Amounts are `Money(minor: int, currency: str)`: integer minor units with an ISO 4217 code and
   the currency's exponent from a registry (extendable per rule set with `extra_currencies`).
-- `Decimal` appears only at boundaries. `Money.from_decimal` refuses values with more precision
-  than the currency allows instead of rounding.
+- `Decimal` appears only at boundaries. `Money.from_decimal` does not round: it refuses values
+  with more precision than the currency allows.
 - Binary floats are rejected everywhere money is parsed: file parsers, canonical JSON, the
   codec, provider responses (JSON numbers are decoded as `Decimal`), and CLI JSON input.
 - Scores are integers (millibits). Logarithms are computed with `Decimal` at precision 50 and
@@ -109,7 +109,7 @@ confidence.
 Per connected component of the candidate graph, the solver selects at most one pattern per
 transaction such that no item is allocated beyond its open amount, maximising total score.
 When a component's status is `optimal` or `optimal_fast_path`, the selection is optimal
-**among the patterns that were enumerated**. Patterns are not enumerated when:
+among the patterns that were enumerated. A pattern is not enumerated when:
 
 - the pair was not keyed by reference, entity or amount, or fell outside the date window;
 - the edge was cut by `max_candidates_per_transaction` or by sparsification of an oversized
@@ -119,8 +119,8 @@ When a component's status is `optimal` or `optimal_fast_path`, the selection is 
 - the difference to the bank amount is not explained by an adjustment rule within its caps;
 - enumeration of readings that could score above 0 hit `max_search_nodes_per_transaction`, or
   more than `max_patterns_per_transaction` such readings exist; the transaction is then flagged
-  and cannot be proposed (section 3.4). Readings that provably cannot score above 0 are not
-  counted and never flag a transaction: they could not be selected anyway.
+  and cannot be proposed (section 3.4). Readings that provably cannot score above 0 could not
+  be selected anyway, so they are not counted and never flag a transaction.
 
 ### 3.2 Solver status
 
@@ -145,7 +145,7 @@ For a transaction `t` whose optimal choice is `pi*`:
 margin_t = OPT - OPT(pi* forbidden)
 ```
 
-**Property.** If `margin_t > 0`, every optimal solution of the component chooses `pi*` for `t`.
+*Property.* If `margin_t > 0`, every optimal solution of the component chooses `pi*` for `t`.
 *Proof:* an optimal solution not choosing `pi*` is feasible for the restricted problem, so
 `OPT(pi* forbidden) >= OPT`, i.e. `margin_t <= 0`.
 
@@ -155,10 +155,10 @@ equal-scored patterns are presented. An exact tie (two identical invoices, one p
 margin 0 and is always `ambiguous_match`.
 
 When the restricted re-solve is not proven optimal within `max_deterministic_time_per_margin`,
-the margin is computed from the solver's upper bound on the restricted optimum. It is then a
-**lower bound** on the true margin, flagged on the decision and noted in the explanation. A
-lower bound can only make the classifier abstain more, never propose something the exact margin
-would not.
+the margin is computed from the solver's upper bound on the restricted optimum. The result is a
+lower bound on the true margin; it is flagged on the decision and noted in the explanation. A
+lower bound can only make the classifier abstain more often. It never leads to a proposal that
+the exact margin would not have made.
 
 For transactions whose items no other transaction can touch, the margin is computed exactly
 without a solve: `S(pi*) - max(0, best other pattern of t)`.
@@ -169,23 +169,23 @@ A transaction is proposed only if all of the following hold: its component was s
 optimality; its own enumeration did not overflow; its chosen pattern does not use an item that
 an overflowed transaction could also claim in a reading that could score above 0; it does not
 use an item with an indistinguishable quarantined duplicate (same issue date, amount, document
-number, due date, terms and references: the records cannot tell which one the payment
-settles); its score is at least `propose_min_millibits`; its margin is at least
-`margin_min_millibits`. The shipped rule set (1.3.0) sets both to 3000 mb: the score is the
-evidence against leaving the payment unmatched and the margin the evidence against the best
-other selection, and the same 3 bits are required against each. Otherwise it becomes, in this order of precedence,
-`solver_budget_exhausted`, `combinatorial_ambiguity`, `contested_match`, `ambiguous_match`,
-`low_confidence_match` or `unmatched_transaction`; a transaction whose every candidate edge was
-removed by sparsification is `candidates_pruned`. A transaction with no positive reading whose
-best two non-positive readings ("near misses") are within the margin threshold of each other is
-`ambiguous_match` with no chosen pattern. Exceptions list the chosen pattern (if any), its
-alternatives with scores, and suggestions (including near misses at or above
-`suggest_min_millibits`).
+number, due date, terms and references: the records cannot tell which one the payment settles);
+its score is at least `propose_min_millibits`; its margin is at least `margin_min_millibits`.
+The shipped rule set (1.3.0) sets both to 3000 mb. The score is the evidence against leaving the
+payment unmatched, the margin is the evidence against the best other selection, and each must
+reach the same 3 bits. A transaction that fails any of these becomes, in this order of
+precedence, `solver_budget_exhausted`, `combinatorial_ambiguity`, `contested_match`,
+`ambiguous_match`, `low_confidence_match` or `unmatched_transaction`; a transaction whose every
+candidate edge was removed by sparsification is `candidates_pruned`. A transaction with no
+positive reading whose best two non-positive readings ("near misses") are within the margin
+threshold of each other is `ambiguous_match` with no chosen pattern. Exceptions list the chosen
+pattern (if any), its alternatives with scores, and suggestions (including near misses at or
+above `suggest_min_millibits`).
 
-The thresholds expose the risk/coverage trade-off directly. `ledger bench run --sweep` re-runs
-the full pipeline over a range of `propose_min_millibits` values and records precision, recall
-and wrong proposals at each; the resulting risk-coverage curve for the synthetic benchmark is
-in [bench/REPORT.md](../bench/REPORT.md), next to the recall ceiling of a method that does not
+The thresholds set the risk/coverage trade-off. `ledger bench run --sweep` re-runs the full
+pipeline over a range of `propose_min_millibits` values and records precision, recall and wrong
+proposals at each; the resulting risk-coverage curve for the synthetic benchmark is in
+[bench/REPORT.md](../bench/REPORT.md), next to the recall ceiling of a method that does not
 guess (the share of true matches the records can identify at all).
 
 `--no-abstention` (and benchmark method (b)) proposes every chosen pattern regardless of
@@ -208,7 +208,7 @@ sum(allocations) = |transaction amount| + sum(adjustment_sign(kind, direction) *
 
 Adjustments are not tolerances. A rule decides whether a difference is acceptable (kind,
 direction, currency cap `max_abs`, rate cap `max_rate`, optional description regex, discount
-terms and dates); the adjustment amount is always exactly the difference. Each adjustment
+terms and dates), and the adjustment amount is always exactly the difference. Each adjustment
 records its rule as `<ruleset_id>/<rule id>`, its label and its amount. At most one adjustment
 is generated per pattern. Nothing is rounded silently.
 
@@ -221,8 +221,8 @@ trigger on `proposals` and `proposal_lines` re-computes the identity with
 `engine.validate.IndependentValidator` re-checks every proposal against the raw `EngineInput`
 and the rule set. It imports none of the matching stages (a test enforces this) and re-implements
 what it needs from the specification, so a defect in a stage cannot be mirrored by the check.
-A failure raises `ValidationDefect` and the run produces nothing; it is treated as a bug, never
-as a business exception.
+A failure raises `ValidationDefect` and the run produces nothing. Such a failure is treated as
+a bug and never as a business exception.
 
 Checked per proposal:
 
@@ -256,34 +256,34 @@ human match has no evidence score); every structural check applies.
 
 ## 6. Determinism and reproducibility
 
-**Guarantee.** For a given engine build (Ledger version, `ALGORITHM_VERSION`, pinned
-dependency versions including OR-Tools), the same canonical input, the same rule set and the
-same options produce byte-identical canonical proposals, exceptions and statistics, and
+Ledger guarantees the following. For a given engine build (Ledger version, `ALGORITHM_VERSION`,
+pinned dependency versions including OR-Tools), the same canonical input, the same rule set and
+the same options produce byte-identical canonical proposals, exceptions and statistics, and
 therefore the same `output_digest`. Stage timings are excluded from the digest.
 
-How it is achieved: input canonicalisation (every collection sorted by id; input order is
+The guarantee rests on input canonicalisation (every collection sorted by id; input order is
 irrelevant); content ids for every output; documented sort orders; integer arithmetic;
 deterministic solver parameters (one worker, fixed seed, deterministic-time budgets, never
 wall-clock time); canonical model construction order; no clocks, locale or iteration-order
 dependence in explanation text.
 
-- **Run identity.** `input_digest` is the SHA-256 of the canonical input; the rule set id is
+- Run identity: `input_digest` is the SHA-256 of the canonical input; the rule set id is
   `name@version#<first 12 hex of the content hash>`; proposal ids are content ids over the input
   digest, rule set id, algorithm version and pattern id.
-- **Stored runs.** The service stores the canonical input snapshot of every run
+- Stored runs: the service stores the canonical input snapshot of every run
   (`run_inputs`; the database checks `sha256(body) = input_digest`, and the snapshot is checked
   again on read) and refuses to persist a result whose input digest differs from it.
-- **Re-derivation.** `ledger rederive` and `POST .../runs/{id}/rederive` re-run the engine on the
+- Re-derivation: `ledger rederive` and `POST .../runs/{id}/rederive` re-run the engine on the
   snapshot and the stored rule-set source and compare digests. Exit 0 means reproduced; exit 1
   means the files are not that run's input or rule set; exit 4 means the same input and rule set
   produced a different output, a determinism defect.
-- **Non-deterministic extractors.** Document and remittance extraction results are cached by
+- Non-deterministic extractors: document and remittance extraction results are cached by
   (input digest, extractor, version) and the run snapshot contains the extracted evidence, so a
   run never depends on calling a model again.
 
-**Limit.** OR-Tools documents determinism for one worker with fixed parameters on the same
-binary. Bit-identical behaviour of deterministic-time limits across OR-Tools builds or
-platforms is not established. When optimality is proven, proposals do not depend on this (the
+The guarantee has a limit. OR-Tools documents determinism for one worker with fixed parameters
+on the same binary. Bit-identical behaviour of deterministic-time limits across OR-Tools builds
+or platforms is not established. When optimality is proven, proposals do not depend on this (the
 property in section 3.3). Which components exhaust their budget, and margins that are lower
 bounds, could differ under a different build.
 
@@ -334,8 +334,9 @@ the row's columns agree with the hashed body; it then advances the head. Trigger
 UPDATE, DELETE and TRUNCATE on `events`. Credential events never contain secrets.
 
 Decision events record who (OIDC subject and roles), when, what (proposal, decision kind,
-stage, state transition) and why (the reason given). Proposals carry the rule set id, algorithm and engine version,
-score terms and margin; run events carry the input digest and output digest.
+stage, state transition) and why (the reason given). Proposals carry the rule set id, the
+algorithm and engine version, the score terms and the margin; run events carry the input digest
+and output digest.
 
 ### 8.2 Verification
 
@@ -357,28 +358,28 @@ the first broken sequence number. The CLI exits 4 on a broken chain.
 
 ## 9. What is not guaranteed
 
-- **Correctness of a proposal.** A proposal is the best explanation under the evidence model
-  with a margin over the alternatives; it is not proof. The default m/u values are not
+- The correctness of a proposal. A proposal is the best explanation under the evidence model
+  with a margin over the alternatives. It is not proof. The default m/u values are not
   calibrated on real data. Under the default parameters a payment with an exact name and
   amount match but no reference scores below zero (the `absent` reference weight and the prior
   outweigh it), so it is never proposed; it reaches a reviewer only as a near miss
   (`ambiguous_match` or a suggestion on `unmatched_transaction`).
-- **Completeness of the search.** Enumeration limits, candidate caps and sparsification can
+- The completeness of the search. Enumeration limits, candidate caps and sparsification can
   omit the true explanation. Overflow and budget exhaustion are reported as abstention, and a
   transaction that lost every edge to sparsification as `candidates_pruned`. Edges removed by
   the per-transaction cap from a transaction that keeps other edges are counted in run
   statistics but not reported per transaction.
-- **Group amount evidence is conservative.** For small lumped payments the computed `u_k` often
+- Group amount evidence is conservative. For small lumped payments the computed `u_k` often
   reaches the cap, so the amount term contributes little and such payments depend on reference
   and entity evidence to be proposed.
-- **Cross-build determinism** of budget-limited solves (section 6).
-- **External anchoring** of the audit chain (section 8.3).
-- **Provider data.** Plaid and QuickBooks data are taken as reported, after validation of
+- Cross-build determinism of budget-limited solves (section 6).
+- External anchoring of the audit chain (section 8.3).
+- Provider data. Plaid and QuickBooks data are taken as reported, after validation of
   currency and precision. Known provider-side gaps are listed in
   [integrations.md](integrations.md).
 
 On the synthetic benchmark the full pipeline is tuned toward precision. It abstains where the
-records cannot single out a reading, and also on part of the true matches they do identify:
+records cannot single out a reading, and also on some of the true matches they do identify, so
 its recall stays below the recall ceiling of a method that does not guess. The current figures,
 the commands and seeds that produced them, the risk-coverage curve and results by case type are
 in [bench/REPORT.md](../bench/REPORT.md).

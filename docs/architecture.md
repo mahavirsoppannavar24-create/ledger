@@ -17,9 +17,10 @@ Out of scope: payments, a general ledger, tax logic, model training, analytics d
 
 Ledger runs in two modes that share the same engine:
 
-- **Library and CLI.** `ledger.engine` is a pure library: no database, no network, no clock.
-  The `ledger` command parses local files, runs the engine and prints or writes the result.
-- **Service.** PostgreSQL is the system of record. A FastAPI process serves the JSON API
+- In library and CLI mode, `ledger.engine` is a pure library with no database, no network
+  and no clock. The `ledger` command parses local files, runs the engine and prints or writes
+  the result.
+- In service mode, PostgreSQL is the system of record. A FastAPI process serves the JSON API
   (`/api/v1`) and a server-rendered review interface (`/ui`); one or more worker processes run
   reconciliations, provider syncs, document extraction and exports from a leased job queue.
 
@@ -85,8 +86,8 @@ graph).
 
 Optional integrations are imported lazily by `app.wiring` only when configured. When a
 capability is not configured the container holds `Unavailable(reason)`, and its use cases raise
-`IntegrationUnavailable` (HTTP 503 `integration_unavailable`) naming the missing variables.
-There is no fallback object.
+`IntegrationUnavailable` (HTTP 503 `integration_unavailable`) naming the missing variables;
+there is no fallback object.
 
 Errors map to HTTP statuses by type: authentication 401, permission 403, not found 404,
 `reauthorization_required` and other conflicts 409, invalid input 422, unavailable capability
@@ -174,11 +175,11 @@ within a small edit distance, except that numbers whose digit runs differ are tr
 different documents (sequential invoices `INV1001`/`INV1002` are one edit apart). In each
 group the earliest item is kept and the others are quarantined from matching and reported as
 `duplicate_item_suspected`. When a quarantined duplicate agrees with the kept item on every
-field a payment is matched against, the choice of the kept one is a convention, not evidence;
+field a payment is matched against, the choice of which to keep is a convention and is not evidence;
 the pipeline passes such pairs to the classifier (`MatchContext.twins`), which does not propose
 a match that uses the kept item. Duplicate bank transactions (same account, amount and cleaned
-description within a date window) are reported, never excluded: banks do repeat identical
-payments.
+description within a date window) are reported but never excluded, because banks do repeat
+identical payments.
 
 ### 3.5 Candidate graph and components (`engine.candidates`)
 
@@ -205,13 +206,13 @@ payment alone (`edges_dropped_top_k_in_envelope`).
 Components larger than `max_component_transactions` or `max_component_edges` are sparsified:
 each edge gets an upper bound on the score of any single-item pattern it can support, edges
 below a rising threshold are dropped, and the component is re-split. Group patterns are not
-bounded per edge, so sparsification can remove a group explanation; that is the price of
-making an oversized component tractable. A component that cannot be brought under the caps is
+bounded per edge, so sparsification can remove a group explanation; this is accepted to make
+an oversized component tractable. A component that cannot be brought under the caps is
 marked oversized and left to the solver's deterministic budget. A transaction that had edges
-and lost all of them to sparsification is classified `PRUNED` (exception `candidates_pruned`),
-not unmatched: no reading of it was scored. Run statistics count sparsification rounds,
-oversized components, pruned and overflowed transactions, restricted solves and margins that
-are lower bounds.
+and lost all of them to sparsification is classified `PRUNED` (exception `candidates_pruned`)
+and not unmatched, because no reading of it was scored. Run statistics count sparsification
+rounds, oversized components, pruned and overflowed transactions, restricted solves and margins
+that are lower bounds.
 
 ### 3.6 Evidence scoring (`engine.scoring`)
 
@@ -236,7 +237,7 @@ A pattern is one complete explanation of one transaction. For a transaction with
 1. The adjustment envelope `[|A| - W-, |A| + W+]` comes from the rule set's adjustment rules
    that apply to the transaction (direction, currency, optional description regex), each
    capped at `min(max_abs, max_rate * |A|)`.
-2. **Full settlements.** Size-1 subsets from any edge; sizes 2 to `max_group_size` only from
+2. Full settlements use size-1 subsets from any edge; sizes 2 to `max_group_size` only from
    REFERENCE or ENTITY edges (an amount coincidence alone never groups items). Subsets whose
    open balances sum into the envelope are found exactly: meet-in-the-middle for up to 40
    candidate items (half-sums sorted, the window binary-searched), depth-first branch-and-bound
@@ -253,13 +254,13 @@ A pattern is one complete explanation of one transaction. For a transaction with
    items a missing pattern could use (`claimable_item_ids`). Before algorithm 4 every feasible
    subset counted towards the limit, so payers with many open items overflowed on subsets that
    could never be selected, and their payments were withheld as `CONTESTED`.
-3. **Canonical adjustment.** For `D = sum(open) - |A|`, `adjustments.decompose` picks the
+3. For `D = sum(open) - |A|`, `adjustments.decompose` picks the canonical adjustment: the
    single rule that explains the difference (an early-payment discount only when every item's
    terms allow it on that date and the recomputed discount matches; a bank fee only when the
    description matches; a short-pay write-off; an overpayment). The adjustment amount is always
    exactly `|D|`; rules decide whether a difference is acceptable, never what it is. Subsets no
    rule explains are dropped.
-4. **Partials.** A single item on a strong edge with `|A|` below its open balance, unless an
+4. A partial is a single item on a strong edge with `|A|` below its open balance, unless an
    adjustment rule already explains that shortfall on that item (otherwise every netted
    processor fee or in-terms discount would tie with a "part-paid" reading and never be
    proposed). Consolidated-plus-partial patterns (a full subset plus one part-paid item) require
@@ -286,22 +287,23 @@ subject to sum_{pi in P_t} x_pi <= 1                 for every transaction t
            x_pi in {0, 1}
 ```
 
-The capacity constraint (rather than "each item at most once") is what admits installments:
+Bounding each item by its open amount, instead of "each item at most once", admits installments:
 several transactions may each part-pay one invoice. `x = 0` is always feasible, so an
 infeasible or invalid model is a defect.
 
-- **CP-SAT** solves the general case with one worker, the rule set's seed and a
+- CP-SAT solves the general case with one worker, the rule set's seed and a
   *deterministic-time* budget (`max_deterministic_time_per_component`), never wall-clock time,
   so the same model gives the same answer on any machine running the same OR-Tools build. The
   objective is recomputed from the integer variable values; CP-SAT's floating-point objective
   is never read. Under FEASIBLE status the reported bound is used only after flooring and
   clamping it between the incumbent and the trivial bound (coefficients are kept below 2^53 so
   the bound is an exactly representable integer); under UNKNOWN the trivial bound is used.
-- **Min-cost flow fast path.** When every pattern in a component is a size-1 full settlement
-  whose allocation equals the item's open amount, no item can host two patterns and the model
-  is exactly maximum-weight bipartite matching with an "unmatched" option. It is solved with
-  OR-Tools `SimpleMinCostFlow` (source to transaction, transaction to item at cost `-S`,
-  transaction to sink at cost 0, item to sink), with arcs added in sorted order.
+- A min-cost flow fast path applies when every pattern in a component is a size-1 full
+  settlement whose allocation equals the item's open amount. No item can then host two
+  patterns, and the model is exactly maximum-weight bipartite matching with an "unmatched"
+  option. It is solved with OR-Tools `SimpleMinCostFlow` (source to transaction, transaction to
+  item at cost `-S`, transaction to sink at cost 0, item to sink), with arcs added in sorted
+  order.
 
 A component whose main solve is not proven optimal within its budget abstains as a whole
 (`solver_budget_exhausted`).
@@ -534,8 +536,9 @@ for an allocation of `x` posted at `P`, the expected balance is the source balan
 is reflected once a source version observed after `P` shows an open balance at or below the
 expected one. The source must show the reduction, not merely a newer version: an export taken
 before the posting and imported after it, or an edit of an unrelated field, does not release the
-allocation, and two posted allocations on one item are released cumulatively, never twice. Runs see effective balances, and the deferred trigger on
-`applied_allocations` refuses any approval that would take an effective balance below zero.
+allocation, and two posted allocations on one item are released cumulatively, never twice. Runs
+see effective balances, and the deferred trigger on `applied_allocations` refuses any approval
+that would take an effective balance below zero.
 This closes the window between approval in Ledger and the accounting system catching up, in
 which a second payment could otherwise be matched to an invoice already settled.
 
@@ -543,10 +546,10 @@ which a second payment could otherwise be matched to an invoice already settled.
 
 Both paths require the `poster` role and only accept APPROVED proposals.
 
-- **File export.** A CSV and a JSON package with one line per allocation and per adjustment,
+- The file export is a CSV and a JSON package with one line per allocation and per adjustment,
   with labels, rule ids, references and idempotency keys, for import by an accountant. The
   poster confirms the import with `mark-posted`, which records a posting mark.
-- **QuickBooks write-back.** Only with `LEDGER_QBO_WRITEBACK_ENABLED=true`, the bank account
+- QuickBooks write-back runs only with `LEDGER_QBO_WRITEBACK_ENABLED=true`, the bank account
   mapped to a QuickBooks bank account, every item from that QuickBooks company, the connection
   active, and no adjustments (Ledger does not create journal entries). Each proposal becomes a
   `post_export` job (sequence in section 4.2; provider details in [integrations.md](integrations.md#2-quickbooks-online)).
@@ -571,14 +574,14 @@ non-deterministic extractor.
 
 ### 4.10 Security
 
-- **Authentication.** Every API and UI request carries an OIDC bearer token verified by the
+- For authentication, every API and UI request carries an OIDC bearer token verified by the
   service: discovery document whose `issuer` must equal the configured issuer, JWKS cached by
   `kid` with rate-limited refresh, an asymmetric algorithm allow-list (`none` and HMAC rejected
   before any key lookup), exact `iss` and `aud`, `exp` required, `nbf`/`iat` honoured with
   leeway, `sub` required. Roles come from a dotted claim path mapped to Ledger roles; a valid
   token with no mapped role is authorised for nothing (403). Without OIDC configuration every
   protected route answers 503; there is no anonymous or development bypass.
-- **Authorisation.** A fixed role matrix (`app.authz`):
+- Authorisation uses a fixed role matrix (`app.authz`):
 
   | Role | Permissions |
   |---|---|
@@ -591,17 +594,17 @@ non-deterministic extractor.
   The administrator configures but cannot approve or post. One deployment serves one
   organisation; workspaces separate entities or books, and any role holder can access every
   workspace of the deployment.
-- **Review interface.** Server-rendered forms, no JavaScript, a CSP of `default-src 'none'`
+- The review interface uses server-rendered forms, no JavaScript, a CSP of `default-src 'none'`
   with same-origin styles and form actions, no cookies of its own. It runs behind an
   authenticating reverse proxy that forwards the user's bearer token; the service still
   verifies the token on every request. Every POST must carry `Origin` equal to
   `LEDGER_PUBLIC_ORIGIN` and, when sent, `Sec-Fetch-Site: same-origin`; without a configured
   public origin every POST is refused.
-- **Secrets.** Read from the environment only and wrapped so they never appear in reprs or
+- Secrets are read from the environment only and wrapped so they never appear in reprs or
   logs. Provider tokens are encrypted with AES-256-GCM; the associated data
   `workspace|connection|kind` binds each ciphertext to its row; `LEDGER_TOKEN_KEYS` supports
   rotation (first key encrypts, any listed key decrypts).
-- **Webhooks.** Authenticated by provider signature over the raw body before any parsing,
+- Webhooks are authenticated by provider signature over the raw body before any parsing,
   database access or logging; bodies are capped by `LEDGER_MAX_UPLOAD_BYTES`. A webhook only
   says "something changed"; the resulting sync job fetches the data through the authenticated
   API.

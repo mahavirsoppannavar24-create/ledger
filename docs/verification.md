@@ -1,7 +1,7 @@
 # Verification
 
-This document records what has been verified about Ledger, how, and what has not. It has three
-parts, as the evidence differs in kind:
+This page records what has been verified about Ledger, by what method, and what has not been
+verified. The evidence is of three kinds, so there are three parts:
 
 - (a) behaviour verified by automated tests and local runs, with no external service other than
   PostgreSQL;
@@ -27,8 +27,8 @@ ships with. Commands are run from the repository root after `uv sync --frozen`.
 ### Test suite
 
 `make test` (pytest with 4 workers; PostgreSQL tests use `LEDGER_TEST_PG_ADMIN_DSN`, and each
-creates and drops its own `ledger_test_*` database): **1158 passed, 0 failed, 0 skipped,
-0 expected failures**.
+creates and drops its own `ledger_test_*` database) reports 1158 passed, 0 failed, 0 skipped
+and 0 expected failures.
 
 | Area | Tests | What they establish |
 |---|---|---|
@@ -118,27 +118,27 @@ engine.
 
 Run with the shipped entry points (`ledger migrate`, `ledger serve`, `ledger worker`):
 
-- **Role split.** `deploy/postgres/roles.sql` was run with `psql` against PostgreSQL 19 (with the
-  database name changed for the test). Without the password variables it stops before creating
+- For the role split, `deploy/postgres/roles.sql` was run with `psql` against PostgreSQL 19 (with
+  the database name changed for the test). Without the password variables it stops before creating
   anything. `ledger migrate` as `ledger_owner` applied 0001 to 0003, and a second run reported
   the schema up to date. As `ledger_app`, `ledger migrate` exits 3 with a configuration error
   naming `LEDGER_DATABASE_URL`. As `ledger_app`, `DELETE` and `TRUNCATE` on `ledger.events` are
   refused for lack of privilege, `UPDATE` is refused by the insert-only trigger, and
   `CREATE TABLE` in the schema is refused.
-- **Start-up and health.** `ledger serve` and `ledger worker` ran as `ledger_app`.
+- `ledger serve` and `ledger worker` started and ran as `ledger_app`. On the health checks,
   `/api/v1/healthz` answered 200 and `/api/v1/readyz` 200 with `database: ok`. With an
   unreachable database URL, `/api/v1/readyz` answered 503 `not_ready`. SIGINT stops both
   processes with exit status 0. On SIGTERM the worker exits 0; the HTTP server shuts down and
   then re-raises the signal, so its exit status is 143.
-- **Unconfigured integrations.** `ledger check-config` lists every capability with the
+- For unconfigured integrations, `ledger check-config` lists every capability with the
   variables it still needs. Without OIDC settings it reports `oidc` unavailable, naming
   `LEDGER_OIDC_ISSUER, LEDGER_OIDC_AUDIENCE, LEDGER_OIDC_ROLE_MAP`. With Plaid and QuickBooks
   unconfigured, `POST /api/v1/webhooks/plaid` and `POST /api/v1/webhooks/qbo` answer 503
   `integration_unavailable`, naming the missing variables. Azure Document Intelligence and
   Anthropic are reported unavailable in the same way.
-- **Review flow over HTTP.** The service used a local OpenID provider on a loopback address
-  (discovery and JWKS only, with a generated RSA key) and the example profiles and rule set.
-  Through the JSON API: a request without a token got 401. An administrator created a
+- To test the review flow over HTTP, the service used a local OpenID provider on a loopback
+  address (discovery and JWKS only, with a generated RSA key) and the example profiles and rule
+  set. Through the JSON API, a request without a token got 401. An administrator created a
   workspace. A preparer imported the two statements and two open-item files and requested a run,
   which the worker completed (10 proposals, 5 exceptions). The 12,400.00 USD proposal required
   two approvals. A second approval by the same approver got 403, and an approval by a viewer
@@ -153,7 +153,7 @@ Run with the shipped entry points (`ledger migrate`, `ledger serve`, `ledger wor
 These adapters are tested against recorded and constructed HTTP exchanges built from each
 provider's documentation. They have not been run against the live service, which needs
 credentials. When unconfigured, each reports `unavailable` with the variables to set. Details
-that could not be confirmed from documentation are marked **unconfirmed** in
+that could not be confirmed from documentation are marked "unconfirmed" in
 [integrations.md](integrations.md).
 
 | Integration | Not exercised live |

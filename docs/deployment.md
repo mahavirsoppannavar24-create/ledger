@@ -113,12 +113,12 @@ the rule set from `LEDGER_RULESET_PATH` registered and active. The OpenAPI docum
 
 ## 4. Container image
 
-`Dockerfile`, two stages:
+The `Dockerfile` has two stages:
 
-- **build**: `uv sync --frozen --no-dev` from `uv.lock` into `/app/.venv`, the project installed
-  non-editable;
-- **runtime**: `python:3.12-slim` with only that environment, the example rule set and mapping
-  profiles; runs as UID 10001; `ENTRYPOINT ["ledger"]`, default `CMD ["serve"]`;
+- The build stage runs `uv sync --frozen --no-dev` from `uv.lock` into `/app/.venv` and installs
+  the project non-editable.
+- The runtime stage is `python:3.12-slim` with only that environment, the example rule set and
+  mapping profiles. It runs as UID 10001; `ENTRYPOINT ["ledger"]`, default `CMD ["serve"]`;
   `LEDGER_HTTP_HOST=0.0.0.0`, port 18400, JSON logs, `LEDGER_RULESET_PATH` and
   `LEDGER_PROFILE_DIR` pointing at the bundled examples (override them with your own policy
   and profiles, for example through a mounted volume); a `HEALTHCHECK` on `/api/v1/healthz`
@@ -184,9 +184,10 @@ service container (`LEDGER_TEST_PG_ADMIN_DSN` pointing at it). Locally the equiv
 
 ## 7. Observability
 
-There is no metrics endpoint; a deployment observes Ledger through the following.
+There is no metrics endpoint. A deployment observes Ledger through probes, logs, error bodies
+and the business state described below.
 
-**Probes.**
+Probe endpoints:
 
 | Endpoint | Auth | Meaning |
 |---|---|---|
@@ -195,19 +196,19 @@ There is no metrics endpoint; a deployment observes Ledger through the following
 | `GET /api/v1/capabilities` | bearer | every capability, available or not, with the reason |
 | `GET /api/v1/me` | bearer | the verified subject and mapped roles (for diagnosing role mapping) |
 
-**Logs.** One JSON object per line on stderr (`LEDGER_LOG_FORMAT=json`), with `ts`, `level`,
+Logs are one JSON object per line on stderr (`LEDGER_LOG_FORMAT=json`), with `ts`, `level`,
 `logger`, `message` and structured fields (`job_id`, `kind`, `connection_id`, `incident_id`,
 ...). Each HTTP request has an id: a well-formed `X-Request-ID` is accepted, otherwise one is
 generated; it is echoed in the response, attached to every log line written while handling the
 request (including in the thread pool), and included in every error body. Secrets, tokens and
 webhook payloads are never logged.
 
-**Errors.** Every error response has the body `{code, message, details, request_id}`; `code`
+Every error response has the body `{code, message, details, request_id}`; `code`
 is the stable error code. Unexpected exceptions and defects are answered with a 500 that carries
 only an incident id; the full exception is logged under that id. Failed runs and jobs store the
 same incident id in their error.
 
-**Business state.**
+Business state is visible through these endpoints and commands:
 
 - Runs: `GET /api/v1/workspaces/{id}/runs/{run_id}` reports status, timestamps, engine and
   algorithm version, input and output digests, and statistics (transactions in and excluded,
@@ -224,24 +225,25 @@ same incident id in their error.
 
 ## 8. Operational procedures
 
-- **Rotate the credential encryption key.** Prepend a new `key_id:base64` to
+- To rotate the credential encryption key, prepend a new `key_id:base64` to
   `LEDGER_TOKEN_KEYS` and restart. New and refreshed credentials are encrypted with it; remove
   the old key only when no stored credential still names it.
-- **Re-authorise QuickBooks.** When a connection shows `reauthorization_required`, an admin runs
+- To re-authorise QuickBooks when a connection shows `reauthorization_required`, an admin runs
   the OAuth flow again (`POST .../connections/qbo/start`); the callback re-activates the
   existing connection for that company and queues a sync. After a disconnect the same flow
   creates a new connection and moves the account mappings to it.
-- **Re-authenticate Plaid.** For `reauthorization_required` or an expiry warning, an admin
+- To re-authenticate Plaid after `reauthorization_required` or an expiry warning, an admin
   client runs Link in update mode (`POST .../connections/{id}/plaid/update-link-token`, then
   `.../plaid/update-complete`); a `LOGIN_REPAIRED` webhook also restores `active` (see
   [integrations.md](integrations.md)).
-- **Records a sync could not import.** `GET .../connections/{id}/rejections` and the
-  connections page list them with the provider's ids and the reason.
-- **Change matching policy.** Register a new rule set version and activate it; earlier runs keep
+- Records a sync could not import are listed by `GET .../connections/{id}/rejections` and the
+  connections page, with the provider's ids and the reason.
+- To change matching policy, register a new rule set version and activate it. Earlier runs keep
   their rule set and remain re-derivable.
-- **Lock a period.** `POST /api/v1/workspaces/{id}/period-locks {locked_through, account_id?}`
-  (admin). Transactions booked on or before the date are excluded from matching and open
-  proposals touching them become stale at decision time.
-- **Investigate a defect.** Find the incident id in the error body, run or job error, and search
+- An admin locks a period with
+  `POST /api/v1/workspaces/{id}/period-locks {locked_through, account_id?}`. Transactions
+  booked on or before the date are excluded from matching, and open proposals touching them
+  become stale at decision time.
+- To investigate a defect, find the incident id in the error body, run or job error, and search
   the logs for it. A `ValidationDefect` lists the failing checks per proposal; the run stored
   nothing.

@@ -2,36 +2,36 @@
 
 Ledger has three kinds of configuration:
 
-1. **Process settings**: environment variables, read once at start-up by every `ledger`
+1. Process settings are environment variables, read once at start-up by every `ledger`
    command that needs them (`serve`, `worker`, `migrate`, `verify-chain`, `check-config`).
-2. **Rule sets**: versioned TOML documents that define matching policy. The CLI takes one with
+2. Rule sets are versioned TOML documents that define matching policy. The CLI takes one with
    `--ruleset`; the service stores them per workspace.
-3. **CSV mapping profiles**: TOML documents that describe the columns of bank-statement and
+3. CSV mapping profiles are TOML documents that describe the columns of bank-statement and
    open-item CSV exports.
 
-None of them contains customer-specific defaults; the shipped examples use generic values.
+None of them has customer-specific defaults, and the shipped examples use generic values.
 
 ## 1. Process settings
 
-The process reads the environment only. It does not load `.env` files; `docker-compose.yml`
-passes `.env` through `env_file`, and elsewhere the variables must be exported by the process
-manager. `.env.example` lists every variable.
+The process reads only the environment and does not load `.env` files. `docker-compose.yml`
+passes `.env` through `env_file`; elsewhere the process manager must export the variables. `.env.example` lists every variable.
 
-Two failure modes are kept apart:
+Ledger treats two failure modes differently:
 
-- A variable that is **present but malformed** (`LEDGER_PLAID_ENVIRONMENT=prod`, a key that is
-  not 32 bytes) raises `ConfigurationError` at start-up, naming the variable. CLI exit code 3.
-- An integration that is **not configured** resolves to `unavailable` with the variables to
-  set. The process starts, file-based workflows work, and the affected endpoints answer 503
-  `integration_unavailable`.
+- A variable that is present but malformed (`LEDGER_PLAID_ENVIRONMENT=prod`, a key that is
+  not 32 bytes) raises `ConfigurationError` at start-up, naming the variable. The CLI exits
+  with code 3.
+- An integration that is not configured resolves to `unavailable`, listing the variables to
+  set. The process still starts, file-based workflows work, and the affected endpoints answer
+  503 `integration_unavailable`.
 
-`ledger check-config` prints every capability with its state and reason; `--require <name>`
-(repeatable) exits 3 when that capability is unavailable, for use in deployment checks. The
-same list is served at `GET /api/v1/capabilities`. Capability names: `database`, `oidc`,
+`ledger check-config` prints every capability with its state and reason. For deployment
+checks, `--require <name>` (repeatable) exits 3 when that capability is unavailable. The same
+list is served at `GET /api/v1/capabilities`. The capability names are `database`, `oidc`,
 `plaid`, `qbo`, `qbo_writeback`, `azure_document_intelligence`, `anthropic_remittance`,
 `credential_storage`, `statement_import`, `csv_profiles`.
 
-Secrets are wrapped so they never appear in reprs, logs or error messages.
+Secrets are wrapped so that they do not appear in reprs, logs or error messages.
 
 ### 1.1 Core
 
@@ -51,12 +51,12 @@ Secrets are wrapped so they never appear in reprs, logs or error messages.
 | `LEDGER_PROFILE_DIR` | unset: `csv_profiles` unavailable | directory of mapping profiles for service-side CSV imports, addressed by file stem (`bank-signed-us` for `bank-signed-us.toml`) |
 | `LEDGER_TOKEN_KEYS` | unset: `credential_storage` unavailable | `key_id:base64(32 bytes)[,key_id:base64(32 bytes)...]`; required to connect Plaid or QuickBooks |
 
-Encryption key rotation: prepend a new key to `LEDGER_TOKEN_KEYS`. The first key encrypts; any
-listed key decrypts, selected by the key id stored with each ciphertext. Credentials are
-re-encrypted with the first key whenever they are re-saved (QuickBooks tokens on every refresh).
-Remove an old key only when no stored credential names it.
+To rotate the encryption key, prepend a new key to `LEDGER_TOKEN_KEYS`. The first key
+encrypts, and any listed key can decrypt, chosen by the key id stored with each ciphertext.
+Credentials are re-encrypted with the first key whenever they are re-saved (QuickBooks tokens on
+every refresh). Remove an old key only when no stored credential names it.
 
-A key can be generated with:
+To generate a key:
 
 ```sh
 python -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())"
@@ -74,9 +74,9 @@ python -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())"
 | `LEDGER_OIDC_LEEWAY_SECONDS` | `60` | 0 to 600 |
 | `LEDGER_OIDC_JWKS_CACHE_SECONDS` | `3600` | at least 60 |
 
-Without `LEDGER_OIDC_ISSUER`, `LEDGER_OIDC_AUDIENCE` and `LEDGER_OIDC_ROLE_MAP` every protected
-API and UI route answers 503 naming the missing variables. `/api/v1/healthz`, `/api/v1/readyz` and the two webhook endpoints do
-not use bearer tokens.
+If `LEDGER_OIDC_ISSUER`, `LEDGER_OIDC_AUDIENCE` or `LEDGER_OIDC_ROLE_MAP` is missing, every
+protected API and UI route answers 503 and names the missing variables. `/api/v1/healthz`,
+`/api/v1/readyz` and the two webhook endpoints do not use bearer tokens.
 
 ### 1.3 Integrations
 
@@ -103,42 +103,44 @@ not use bearer tokens.
 | `LEDGER_ANTHROPIC_MAX_TOKENS` | `4096` | 256 to 64000 |
 | `LEDGER_ANTHROPIC_TIMEOUT_SECONDS` | `60` | 5 to 600 |
 
-Per-integration behaviour, scopes and failure handling: [integrations.md](integrations.md).
+[integrations.md](integrations.md) describes the behaviour, scopes and failure handling of
+each integration.
 
 ### 1.4 Deployment-only variables
 
-Read by `docker-compose.yml` and `deploy/postgres/roles.sql`, not by the `ledger` process:
+These are read by `docker-compose.yml` and `deploy/postgres/roles.sql`, not by the `ledger`
+process:
 `POSTGRES_PASSWORD`, `LEDGER_OWNER_DB_PASSWORD`, `LEDGER_APP_DB_PASSWORD`,
 `OAUTH2_PROXY_CLIENT_SECRET`, `OAUTH2_PROXY_COOKIE_SECRET`. See [deployment.md](deployment.md).
 
 ### 1.5 Tests
 
-`LEDGER_TEST_PG_ADMIN_DSN`: a PostgreSQL DSN whose role may create and drop databases. Each
+`LEDGER_TEST_PG_ADMIN_DSN` is a PostgreSQL DSN whose role may create and drop databases. Each
 PostgreSQL test creates its own `ledger_test_*` database and drops it afterwards. The Makefile
 defaults it to `postgresql://postgres@127.0.0.1:5432/postgres`. `HYPOTHESIS_PROFILE=deep`
 selects the longer property-test profile.
 
 ## 2. Rule sets
 
-A rule set is matching policy as data: normalisation vocabularies, candidate windows,
+A rule set holds matching policy as data: normalisation vocabularies, candidate windows,
 Fellegi-Sunter parameters, adjustment rules, classification thresholds, duplicate criteria,
 solver budgets and approval rules. `examples/rulesets/default.toml` is a general-purpose
 example.
 
 ### 2.1 Identity and lifecycle
 
-- Parsed strictly: unknown keys are errors; every evidence level of every feature must have m
-  and u; levels cannot be invented. TOML floats are read as `Decimal`.
-- Identified as `name@version#hash12`, where `hash12` is the first 12 hex characters of the
-  SHA-256 of the canonical parsed content (comments and formatting do not change it). Every run
-  records it; every adjustment cites `<ruleset_id>/<rule id>`. Change a value, change the
-  version.
+- Rule sets are parsed strictly. Unknown keys are errors, every evidence level of every
+  feature must have m and u, and levels cannot be invented. TOML floats are read as `Decimal`.
+- A rule set is identified as `name@version#hash12`, where `hash12` is the first 12 hex
+  characters of the SHA-256 of the canonical parsed content (comments and formatting do not
+  change it). Every run records it, and every adjustment cites `<ruleset_id>/<rule id>`. Any
+  changed value needs a new version.
 - In the service, rule sets are registered per workspace and are immutable
   (`POST /api/v1/workspaces/{id}/rulesets {source_text, activate}`; registering the same
-  content again returns the existing one). One is active (`POST .../rulesets/activate`); new
-  runs use the active rule set and existing runs keep theirs. A new workspace starts with
+  content again returns the existing one). One of them is active
+  (`POST .../rulesets/activate`). New runs use the active rule set, and existing runs keep theirs. A new workspace starts with
   `LEDGER_RULESET_PATH` registered and active, if set.
-- Weights are computed once: `round_half_even(1000 * log2(m/u))` millibits in `Decimal`.
+- Weights are computed once, as `round_half_even(1000 * log2(m/u))` millibits in `Decimal`.
 
 ### 2.2 Sections
 
@@ -157,8 +159,8 @@ example.
 | `[solver]` | `random_seed`, `max_deterministic_time_per_component`, `max_deterministic_time_per_margin`, `fast_path_one_to_one` |
 | `[approval]` | `four_eyes_threshold` per currency (major units; a currency without one always requires two approvals), `four_eyes_for_writeoffs`, `separate_preparer_and_approver` |
 
-Adjustment caps are checked at load time against the currency's minor unit (a cap finer than
-the currency allows is an error).
+At load time each adjustment cap is checked against the currency's minor unit; a cap finer
+than the currency allows is an error.
 
 ### 2.3 Tuning notes
 
@@ -167,32 +169,32 @@ the currency allows is an error).
   `ledger bench run --sweep <values>` measures the effect on synthetic data (precision, recall
   and wrong proposals at each value: a risk-coverage curve).
 - The shipped default (rule set 1.3.0) requires 3 bits (3000 mb, 8:1 odds) for both: the score
-  is the evidence against leaving the payment unmatched and the margin the evidence against the
-  best other selection, so the same bar applies to each competing explanation. Rule set 1.2.0
-  required 6 bits for the score with no stated reason. The value is an empirical choice, not a
-  derivation: read as calibrated odds, 8:1 would allow about one wrong proposal in nine at the
-  threshold. The measured precision is far higher only because the starting m/u values are
-  conservative. The change was chosen on the synthetic benchmark's tuning seeds 101-105 (the
-  comment in `examples/rulesets/default.toml` gives the measurements), never on its reporting
-  seed. Re-measure precision on labelled history before relying on it for a real book.
+  is the evidence against leaving the payment unmatched and the margin is the evidence against
+  the best other selection, so the same bar applies to each competing explanation. Rule set
+  1.2.0 required 6 bits for the score with no stated reason. The value is an empirical choice
+  and was not derived. Read as calibrated odds, 8:1 would allow about one wrong
+  proposal in nine at the threshold; the measured precision is far higher only because the
+  starting m/u values are conservative. The change was chosen on the synthetic benchmark's
+  tuning seeds 101-105 (the comment in `examples/rulesets/default.toml` gives the
+  measurements) and never on its reporting seed. Re-measure precision on labelled history before relying on it for a real book.
 - A pattern's margin can never exceed its score (dropping the pattern and leaving the payment
   unmatched is always one of the other selections). With `propose_min_millibits` at or below
   `margin_min_millibits`, as in 1.3.0, a reading below the bar is therefore reported as
   `ambiguous_match` (its margin fails), and `low_confidence_match` does not occur. Its reasons
   still state the score and the margin.
-- Rule set changes are recorded in the changelog comment at the top of the rule set file; any
+- Rule set changes are recorded in the changelog comment at the top of the rule set file. Any
   changed value gets a new version, and the content hash in the rule set id changes with it.
-- The m/u values are the evidence model. The shipped values are starting points; calibrate them
-  on labelled history before reading scores as probabilities.
+- The m/u values make up the evidence model. The shipped values are starting points; calibrate
+  them on labelled history before reading scores as probabilities.
 - Solver budgets are in CP-SAT deterministic-time units, not seconds. Raising them reduces
   `solver_budget_exhausted` exceptions and lower-bound margins at the cost of run time.
-- The adjustment rules are business policy (which fees, discounts and write-offs an
-  organisation accepts without an exception). Every applied adjustment is labelled with its
-  rule and shown to the approver.
+- The adjustment rules express business policy: which fees, discounts and write-offs an
+  organisation accepts without an exception. Every applied adjustment is labelled with its rule
+  and shown to the approver.
 
 ## 3. CSV mapping profiles
 
-Profiles are TOML, validated strictly. Examples are in `examples/profiles/`. The CLI takes a
+Profiles are TOML files and are validated strictly. Examples are in `examples/profiles/`. The CLI takes a
 profile path (`--bank-profile`, `--items-profile`, `import-check --profile`); the service takes
 a profile name resolved inside `LEDGER_PROFILE_DIR` (names are restricted so a request cannot
 address a file outside it).
@@ -210,12 +212,13 @@ address a file outside it).
 | `currency` or `currency_column` | fixed currency, or a column |
 | optional | `reference_column`, `counterparty_column`, `check_number_column`, `id_column` (a stable transaction id, if the bank provides one), `balance_column` |
 
-With `balance_column` the running balance is checked row by row against the amounts; a break
-rejects the file and nothing is stored. Without it a warning says integrity was not checked.
+With `balance_column`, the running balance is checked row by row against the amounts, and a
+break rejects the file without storing anything. Without it, a warning says integrity was not
+checked.
 CSV files carry no account number: the service import takes an `account_reference` label, and
 without it the account identity is derived from the profile name (reported as a warning).
 
-OFX/QFX and CAMT.053 files need no profile; the format is detected from content. camt.053
+OFX/QFX and CAMT.053 files need no profile, because the format is detected from content. camt.053
 statements with opening and closing balances are checked (`opening + booked = closing`
 exactly); OFX carries only a closing balance, so its integrity cannot be checked and a warning
 says so. A file holding several statements is imported atomically.
@@ -240,6 +243,6 @@ terms from QuickBooks (standard terms with a discount percentage and discount da
 
 Item imports are upserts keyed by item id. Rows with a zero open amount are left out (reported
 as a warning). An item imported earlier that is absent from a later file, or present with a
-zero balance, is **not** closed by the import: its source open balance stays as last imported,
+zero balance, is not closed by the import. Its source open balance stays as last imported,
 reduced only by allocations approved in Ledger (effective open balance). Settlements recorded
 outside Ledger therefore need a QuickBooks connection, or the item stays matchable.
